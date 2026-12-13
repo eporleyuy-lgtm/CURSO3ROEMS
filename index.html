@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
   <meta name="theme-color" content="#0f172a" />
   <title>Aula Virtual · Física 3.º EMS</title>
   <link rel="manifest" href="manifest.json" />
@@ -17,12 +17,14 @@
       --warn: #d97706;
       --danger: #dc2626;
       --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 14px;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --base-size: 16px;
     }
+    html { font-size: var(--base-size); }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 92px; }
 
     /* Header */
     header {
@@ -35,58 +37,72 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
-    .brand h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.2px; }
-    .brand p { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .brand h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .icon-btn {
-      background: rgba(255,255,255,0.12);
-      border: none;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.18);
       color: #fff;
       padding: 8px 11px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
       position: relative;
+      min-height: 40px;
     }
     .badge-dot {
       position: absolute; top: 4px; right: 4px;
-      width: 8px; height: 8px; background: #ef4444; border-radius: 50%;
+      width: 9px; height: 9px; background: #ef4444; border-radius: 50%;
     }
 
-    /* Container */
-    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    /* Container responsivo (Celular + PC) */
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
     .section { display: none; }
     .section.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .cards-grid { grid-template-columns: 1fr 1fr; }
+    }
 
     /* Cards & Pills */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
+    .cards-grid .card { margin-bottom: 0; }
+
     .pills {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
+      padding-bottom: 10px;
       margin-bottom: 12px;
       scrollbar-width: none;
     }
     .pills::-webkit-scrollbar { display: none; }
     .pill {
-      padding: 7px 14px;
-      border-radius: 20px;
+      padding: 9px 16px;
+      border-radius: 22px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
     }
@@ -94,38 +110,39 @@
 
     .tag {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
       background: var(--accent-soft);
       color: var(--accent);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .tag.lab { background: #dcfce7; color: #15803d; }
     .tag.eval { background: #fef3c7; color: #b45309; }
-    .card h3 { font-size: 1rem; margin-bottom: 5px; }
-    .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
-    .card-footer { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .card h3 { font-size: 1.08rem; margin-bottom: 6px; line-height: 1.3; }
+    .card p { font-size: 0.94rem; color: var(--muted); line-height: 1.5; }
+    .card-footer { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
 
-    /* Buttons & Inputs */
+    /* Buttons & Inputs táctiles grandes */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 15px; border-radius: 10px; border: none;
-      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 18px; border-radius: 12px; border: none;
+      font-weight: 700; font-size: 0.98rem; cursor: pointer; text-decoration: none;
+      min-height: 48px;
     }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-dark { background: var(--primary); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
     .btn-block { width: 100%; }
 
     input, select, textarea {
-      width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid var(--border); font-size: 0.95rem; margin-bottom: 10px;
-      background: #fff;
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid var(--border); font-size: 1rem; margin-bottom: 12px;
+      background: #fff; color: var(--text); min-height: 48px;
     }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 5px; color: var(--text); }
 
     /* Bottom Nav */
     nav.bottom-nav {
@@ -137,54 +154,105 @@
     .nav-item {
       background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 4px 10px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 4px 10px;
     }
     .nav-item.active { color: var(--accent); }
-    .nav-icon { font-size: 1.25rem; }
+    .nav-icon { font-size: 1.35rem; }
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 16px; max-width: 480px; width: 100%;
-      padding: 18px; max-height: 85vh; overflow-y: auto;
+      background: #fff; border-radius: 16px; max-width: 520px; width: 100%;
+      padding: 20px; max-height: 85vh; overflow-y: auto;
     }
 
     /* Profile & Attendance */
-    .profile-header { display: flex; align-items: center; gap: 12px; }
+    .profile-header { display: flex; align-items: center; gap: 14px; }
     .avatar {
-      width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+      width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
       background: var(--accent-soft); display: flex; align-items: center; justify-content: center;
-      font-weight: 700; color: var(--accent); font-size: 1.2rem; flex-shrink: 0;
+      font-weight: 700; color: var(--accent); font-size: 1.4rem; flex-shrink: 0;
     }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-    .stat-box { background: var(--bg); padding: 12px; border-radius: 12px; text-align: center; }
-    .stat-box strong { display: block; font-size: 1.35rem; color: var(--primary); }
-    .stat-box span { font-size: 0.78rem; color: var(--muted); }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .stat-box { background: var(--bg); padding: 14px; border-radius: 12px; text-align: center; }
+    .stat-box strong { display: block; font-size: 1.5rem; color: var(--primary); }
+    .stat-box span { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 
-    /* Teacher Attendance Row */
-    .att-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
+    /* Tarjetas Grandes de Asistencia Docente */
+    .att-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
     }
-    .att-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .att-info img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #e2e8f0; }
-    .att-btns { display: flex; gap: 4px; flex-shrink: 0; }
-    .att-btn {
-      padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
-      background: #fff; font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    @media (min-width: 720px) {
+      .att-grid { grid-template-columns: 1fr 1fr; }
     }
-    .att-btn.sel-P  { background: #16a34a; color: #fff; border-color: #16a34a; }
-    .att-btn.sel-F  { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .att-btn.sel-1F { background: #ea580c; color: #fff; border-color: #ea580c; }
-    .att-btn.sel-T  { background: #d97706; color: #fff; border-color: #d97706; }
-    .att-btn.sel-FJ { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .att-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .att-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .att-photo {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #cbd5e1;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      flex-shrink: 0;
+    }
+    .att-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+    .att-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    .att-toggle-btn {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: transform 0.08s ease;
+    }
+    .att-toggle-btn:active { transform: scale(0.98); }
+    .st-P  { background: #16a34a; color: #ffffff; }
+    .st-F  { background: #dc2626; color: #ffffff; }
+    .st-1F { background: #ea580c; color: #ffffff; }
+    .st-T  { background: #d97706; color: #ffffff; }
+    .st-FJ { background: #2563eb; color: #ffffff; }
 
-    .loader { text-align: center; padding: 30px; color: var(--muted); font-size: 0.9rem; }
-    .alert { padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 10px; }
+    .loader { text-align: center; padding: 30px; color: var(--muted); font-size: 1rem; font-weight: 600; }
+    .alert { padding: 12px 14px; border-radius: 12px; font-size: 0.94rem; margin-bottom: 12px; font-weight: 600; }
     .alert-err { background: #fee2e2; color: #991b1b; }
     .alert-ok  { background: #dcfce7; color: #166534; }
   </style>
@@ -197,6 +265,9 @@
     <p id="headerSubtitle">Electromagnetismo · Prof. E. Medeiros</p>
   </div>
   <div class="header-actions">
+    <button class="icon-btn" onclick="rotarTamanoLetra()" title="Agrandar letra" id="btnZoom">
+      A+
+    </button>
     <button class="icon-btn" onclick="abrirModalAvisos()" title="Avisos">
       📢<span class="badge-dot" id="avisosDot" style="display:none"></span>
     </button>
@@ -210,7 +281,7 @@
   <!-- 1. CURSO -->
   <section id="sec-curso" class="section active">
     <div class="pills" id="mesesPills"></div>
-    <div id="cursoLista"><div class="loader">Cargando contenidos del curso...</div></div>
+    <div id="cursoLista" class="cards-grid"><div class="loader">Cargando contenidos del curso...</div></div>
   </section>
 
   <!-- 2. DATOS / SI -->
@@ -219,7 +290,7 @@
       🔒 <strong>Modo Escrito activo:</strong> Unidades ocultas temporalmente durante la evaluación presencial.
     </div>
     <div class="pills" id="ejesPills"></div>
-    <div id="datosLista"></div>
+    <div id="datosLista" class="cards-grid"></div>
   </section>
 
   <!-- 3. FORO -->
@@ -232,15 +303,14 @@
       <textarea id="foroConsulta" rows="2" placeholder="Escribí tu pregunta..."></textarea>
       <button class="btn btn-primary btn-block" onclick="enviarForo()">Publicar consulta</button>
     </div>
-    <div id="foroLista"></div>
+    <div id="foroLista" class="cards-grid"></div>
   </section>
 
-  <!-- 4. MI ESTADO (Login / Activación / Perfil Estudiante) -->
+  <!-- 4. MI ESTADO -->
   <section id="sec-estado" class="section">
-    <!-- Login -->
-    <div id="viewLogin" class="card">
+    <div id="viewLogin" class="card" style="max-width:480px; margin:0 auto">
       <h3>Ingreso al panel personal</h3>
-      <p style="margin-bottom:12px">Ingresá tu cédula sin puntos ni guiones.</p>
+      <p style="margin-bottom:14px">Ingresá tu cédula sin puntos ni guiones.</p>
       <div id="loginMsg"></div>
       <label>Cédula de Identidad</label>
       <input type="tel" id="inputCI" placeholder="Ej. 51234567" maxlength="9" />
@@ -252,20 +322,20 @@
     </div>
 
     <!-- Activación Primer Ingreso + Selfie -->
-    <div id="viewActivar" class="card" style="display:none">
+    <div id="viewActivar" class="card" style="display:none; max-width:480px; margin:0 auto">
       <span class="tag">Primer ingreso</span>
       <h3 id="actNombre">¡Hola!</h3>
-      <p style="margin-bottom:12px">Creá tu PIN de 4 números y sacate una foto actual de tu rostro con la cámara frontal.</p>
+      <p style="margin-bottom:14px">Creá tu PIN de 4 números y sacate una foto actual de tu rostro con la cámara frontal.</p>
       <div id="actMsg"></div>
       <label>Elegí un PIN de 4 dígitos</label>
       <input type="password" id="actPIN" placeholder="Ej. 2580" maxlength="4" inputmode="numeric" />
       <label>Foto de perfil (cámara frontal obligatoria)</label>
       <input type="file" id="actFotoInput" accept="image/*" capture="user" onchange="previsualizarSelfie(event)" />
-      <div id="selfiePreviewBox" style="text-align:center; margin-bottom:10px; display:none">
-        <img id="selfiePreview" style="width:110px; height:110px; border-radius:50%; object-fit:cover; border:3px solid var(--accent)" />
+      <div id="selfiePreviewBox" style="text-align:center; margin-bottom:14px; display:none">
+        <img id="selfiePreview" style="width:130px; height:130px; border-radius:50%; object-fit:cover; border:3px solid var(--accent)" />
       </div>
       <button class="btn btn-primary btn-block" onclick="completarActivacion()">Activar mi cuenta</button>
-      <button class="btn btn-outline btn-block" style="margin-top:8px" onclick="cancelarActivacion()">Volver</button>
+      <button class="btn btn-outline btn-block" style="margin-top:10px" onclick="cancelarActivacion()">Volver</button>
     </div>
 
     <!-- Panel Estudiante Autenticado -->
@@ -278,7 +348,7 @@
             <p id="alumnoGrupo"></p>
           </div>
         </div>
-        <div id="alumnoMensajeDocente" class="alert alert-ok" style="margin-top:12px; display:none"></div>
+        <div id="alumnoMensajeDocente" class="alert alert-ok" style="margin-top:14px; display:none"></div>
         <div class="stats-grid">
           <div class="stat-box">
             <strong id="statFaltas">0</strong>
@@ -292,34 +362,38 @@
         <button class="btn btn-outline btn-block" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
 
-      <div class="card">
-        <h3>Subir tarea o foto de ejercicio</h3>
-        <label>Actividad</label>
-        <select id="selectActividadEntrega"></select>
-        <label>Seleccionar foto o PDF</label>
-        <input type="file" id="inputArchivoEntrega" accept="image/*,.pdf" />
-        <button class="btn btn-primary btn-block" onclick="subirArchivoEntrega()">Enviar entrega</button>
-        <div id="entregaMsg" style="margin-top:8px"></div>
+      <div class="cards-grid">
+        <div class="card">
+          <h3>Subir tarea o foto de ejercicio</h3>
+          <label>Actividad</label>
+          <select id="selectActividadEntrega"></select>
+          <label>Seleccionar foto o PDF</label>
+          <input type="file" id="inputArchivoEntrega" accept="image/*,.pdf" />
+          <button class="btn btn-primary btn-block" onclick="subirArchivoEntrega()">Enviar entrega</button>
+          <div id="entregaMsg" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Calificaciones y entregas</h3>
+          <div id="listaNotas"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>Calificaciones y entregas</h3>
-        <div id="listaNotas"></div>
-      </div>
-
-      <div class="card">
+      <div class="card" style="margin-top:14px">
         <h3>Detalle de asistencia</h3>
         <div id="listaAsistencia"></div>
       </div>
     </div>
   </section>
 
-  <!-- 5. MODO DOCENTE: PASAR LISTA -->
+  <!-- 5. MODO DOCENTE: PASAR LISTA CON TARJETAS GRANDES -->
   <section id="sec-docente" class="section">
     <div class="card">
       <span class="tag">Modo Docente</span>
       <h3>Pasar lista rápida</h3>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px">
+      <p style="margin-bottom:12px">Todos arrancan como <strong>Presente</strong>. Tocá el botón grande solo en quien faltó o llegó tarde.</p>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
         <div>
           <label>Fecha</label>
           <input type="text" id="docFecha" />
@@ -333,19 +407,30 @@
           </select>
         </div>
       </div>
-      <div style="display:flex; gap:8px; margin-bottom:8px">
-        <select id="docFiltroGrupo" onchange="renderListaDocente()">
-          <option value="TODOS">Todos los grupos</option>
-        </select>
-        <select id="docFiltroSub" onchange="renderListaDocente()">
-          <option value="TODOS">Todos (A y B)</option>
-          <option value="A">Solo Subgrupo A</option>
-          <option value="B">Solo Subgrupo B</option>
-        </select>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:6px">
+        <div>
+          <label>Grupo</label>
+          <select id="docFiltroGrupo" onchange="renderListaDocente()">
+            <option value="TODOS">Todos los grupos</option>
+          </select>
+        </div>
+        <div>
+          <label>Subgrupo</label>
+          <select id="docFiltroSub" onchange="renderListaDocente()">
+            <option value="TODOS">Todos (A y B)</option>
+            <option value="A">Solo Subgrupo A</option>
+            <option value="B">Solo Subgrupo B</option>
+          </select>
+        </div>
       </div>
-      <div id="docenteEstudiantesLista"></div>
-      <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="guardarListaHoy()">💾 Guardar asistencia en Planilla</button>
-      <div id="docenteMsg" style="margin-top:8px"></div>
+
+      <div id="docenteEstudiantesLista" class="att-grid"></div>
+
+      <button class="btn btn-primary btn-block" style="margin-top:18px; font-size:1.05rem" onclick="guardarListaHoy()">
+        💾 Guardar asistencia en Planilla
+      </button>
+      <div id="docenteMsg" style="margin-top:10px"></div>
     </div>
   </section>
 </main>
@@ -353,7 +438,7 @@
 <!-- Modal Avisos -->
 <div class="modal-backdrop" id="modalAvisos" onclick="if(event.target===this) cerrarModalAvisos()">
   <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
       <h3>📢 Avisos del curso</h3>
       <button class="btn btn-outline" onclick="cerrarModalAvisos()">Cerrar</button>
     </div>
@@ -377,7 +462,6 @@
 </nav>
 
 <script>
-  // URL DE TU GOOGLE APPS SCRIPT YA CONFIGURADA
   const API_URL = 'https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec';
 
   let datosPublicos = { curso: [], datosSI: [], avisos: [], foro: [], modoSinUnidades: false };
@@ -385,8 +469,25 @@
   let selfieBase64Comprimida = '';
   let marcasAsistencia = {};
 
-  // Inicialización
+  // Escalado de fuente accesible (16px -> 19px -> 21px)
+  const TAMANOS_LETRA = [16, 19, 21];
+  let idxTamano = parseInt(localStorage.getItem('aula_font_idx') || '1', 10);
+
+  function aplicarTamanoLetra() {
+    const px = TAMANOS_LETRA[idxTamano] || 19;
+    document.documentElement.style.setProperty('--base-size', px + 'px');
+    const etiquetas = ['A', 'A+', 'A++'];
+    document.getElementById('btnZoom').textContent = etiquetas[idxTamano];
+  }
+
+  function rotarTamanoLetra() {
+    idxTamano = (idxTamano + 1) % TAMANOS_LETRA.length;
+    localStorage.setItem('aula_font_idx', String(idxTamano));
+    aplicarTamanoLetra();
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
+    aplicarTamanoLetra();
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
@@ -422,12 +523,10 @@
     }
   }
 
-  // --- RENDER CURSO ---
   function renderCurso(mesSeleccionado) {
     const meses = [...new Set(datosPublicos.curso.map(c => c.Mes))];
     const activo = mesSeleccionado || meses[0] || '';
-    const pillsEl = document.getElementById('mesesPills');
-    pillsEl.innerHTML = meses.map(m =>
+    document.getElementById('mesesPills').innerHTML = meses.map(m =>
       `<button class="pill ${m === activo ? 'active' : ''}" onclick="renderCurso('${m}')">${m}</button>`
     ).join('');
 
@@ -445,20 +544,18 @@
           <span class="tag ${tagClass}">${item.Tipo} · ${item.Tema}</span>
           <h3>${item.Titulo}</h3>
           <p>${item.Descripcion}</p>
-          ${item.Vence ? `<p style="margin-top:6px;color:#b45309;font-weight:600">⏳ Vence: ${item.Vence}</p>` : ''}
-          ${item.Enlace ? `<div class="card-footer"><a href="${item.Enlace}" target="_blank" class="btn btn-primary">Abrir recurso</a></div>` : ''}
+          ${item.Vence ? `<p style="margin-top:6px;color:#b45309;font-weight:700">⏳ Vence: ${item.Vence}</p>` : ''}
+          ${item.Enlace ? `<div class="card-footer"><a href="${item.Enlace}" target="_blank" class="btn btn-primary btn-block">Abrir recurso</a></div>` : ''}
         </div>
       `;
     }).join('');
 
-    // Llenar selector de entregas
     const sel = document.getElementById('selectActividadEntrega');
     sel.innerHTML = datosPublicos.curso.map(c =>
       `<option value="${c.ID}|${c.Titulo}">${c.Mes} · ${c.Titulo}</option>`
     ).join('');
   }
 
-  // --- RENDER DATOS / SI ---
   function renderDatosSI(ejeSeleccionado) {
     document.getElementById('bannerModoEscrito').style.display = datosPublicos.modoSinUnidades ? 'block' : 'none';
     const ejes = [...new Set(datosPublicos.datosSI.map(d => d.Eje))];
@@ -479,7 +576,6 @@
     `).join('');
   }
 
-  // --- RENDER FORO ---
   function renderForo() {
     const lista = document.getElementById('foroLista');
     if (!datosPublicos.foro.length) {
@@ -511,7 +607,6 @@
     cargarDatosPublicos();
   }
 
-  // --- AVISOS ---
   function renderAvisos() {
     const dot = document.getElementById('avisosDot');
     dot.style.display = datosPublicos.avisos.length ? 'block' : 'none';
@@ -650,14 +745,14 @@
     document.getElementById('statTardes').textContent = sesionActual.asistencia.tardes;
 
     document.getElementById('listaNotas').innerHTML = sesionActual.notas.map(n => `
-      <div style="padding:8px 0; border-bottom:1px solid var(--border)">
+      <div style="padding:10px 0; border-bottom:1px solid var(--border)">
         <strong>${n.Titulo_Actividad}</strong> — Nota: <strong>${n.Nota || n.Estado}</strong>
         ${n.Devolucion ? `<p>${n.Devolucion}</p>` : ''}
       </div>
     `).join('') || '<p>Aún no hay calificaciones registradas.</p>';
 
     document.getElementById('listaAsistencia').innerHTML = sesionActual.asistencia.detalle.map(a => `
-      <div style="padding:6px 0; border-bottom:1px solid var(--border)">
+      <div style="padding:8px 0; border-bottom:1px solid var(--border)">
         <strong>${a.fecha}:</strong> ${a.tipo}
       </div>
     `).join('') || '<p>Sin inasistencias ni llegadas tarde registradas.</p>';
@@ -670,7 +765,6 @@
     document.getElementById('inputPIN').value = '';
   }
 
-  // --- SUBIR ENTREGA ---
   function subirArchivoEntrega() {
     const file = document.getElementById('inputArchivoEntrega').files[0];
     const msgEl = document.getElementById('entregaMsg');
@@ -705,7 +799,15 @@
     reader.readAsDataURL(file);
   }
 
-  // --- MODO DOCENTE: PASAR LISTA ---
+  // --- MODO DOCENTE: PASAR LISTA CON TARJETAS GRANDES DE 1 TOQUE ---
+  const ESTADOS_LISTA = [
+    { cod: 'P',  texto: '✅ PRESENTE' },
+    { cod: 'F',  texto: '❌ FALTA (2h)' },
+    { cod: '1F', texto: '🟠 FALTA 1h MÓDULO' },
+    { cod: 'T',  texto: '🕐 LLEGADA TARDE' },
+    { cod: 'FJ', texto: '📄 JUSTIFICADA' }
+  ];
+
   function inicializarPanelDocente() {
     const grupos = [...new Set(sesionActual.estudiantes.map(e => e.grupo))];
     const selG = document.getElementById('docFiltroGrupo');
@@ -723,29 +825,31 @@
     );
 
     document.getElementById('docenteEstudiantesLista').innerHTML = filtrados.map(e => {
-      const est = marcasAsistencia[e.ci] || 'P';
+      const codActual = marcasAsistencia[e.ci] || 'P';
+      const infoEstado = ESTADOS_LISTA.find(x => x.cod === codActual) || ESTADOS_LISTA[0];
       const foto = e.fotoUrl || 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
       return `
-        <div class="att-row">
-          <div class="att-info">
-            <img src="${foto}" />
+        <div class="att-card">
+          <div class="att-top">
+            <img src="${foto}" class="att-photo" />
             <div>
-              <strong style="font-size:0.88rem">${e.nombre}</strong>
-              <div style="font-size:0.75rem;color:var(--muted)">${e.grupo} · Sub ${e.subgrupo}</div>
+              <div class="att-name">${e.nombre}</div>
+              <div class="att-sub">${e.grupo} · Subgrupo ${e.subgrupo}</div>
             </div>
           </div>
-          <div class="att-btns">
-            ${['P','F','1F','T','FJ'].map(cod => `
-              <button class="att-btn ${est === cod ? 'sel-' + cod : ''}" onclick="marcarAlumno('${e.ci}','${cod}')">${cod}</button>
-            `).join('')}
-          </div>
+          <button class="att-toggle-btn st-${codActual}" onclick="rotarEstadoAlumno('${e.ci}')">
+            ${infoEstado.texto}
+          </button>
         </div>
       `;
     }).join('');
   }
 
-  function marcarAlumno(ci, cod) {
-    marcasAsistencia[ci] = cod;
+  function rotarEstadoAlumno(ci) {
+    const actual = marcasAsistencia[ci] || 'P';
+    const idx = ESTADOS_LISTA.findIndex(x => x.cod === actual);
+    const siguiente = ESTADOS_LISTA[(idx + 1) % ESTADOS_LISTA.length];
+    marcasAsistencia[ci] = siguiente.cod;
     renderListaDocente();
   }
 
