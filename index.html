@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Aula Virtual · Física 3.º EMS</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    /* Header */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .brand h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .badge-dot {
+      position: absolute; top: 4px; right: 4px;
+      width: 8px; height: 8px; background: #ef4444; border-radius: 50%;
+    }
+
+    /* Container */
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Pills */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .tag.lab { background: #dcfce7; color: #15803d; }
+    .tag.eval { background: #fef3c7; color: #b45309; }
+    .card h3 { font-size: 1rem; margin-bottom: 5px; }
+    .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+    .card-footer { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 15px; border-radius: 10px; border: none;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-block { width: 100%; }
+
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 0.95rem; margin-bottom: 10px;
+      background: #fff;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px;
+      z-index: 50;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 4px 10px;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-icon { font-size: 1.25rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 480px; width: 100%;
+      padding: 18px; max-height: 85vh; overflow-y: auto;
+    }
+
+    /* Profile & Attendance */
+    .profile-header { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+      background: var(--accent-soft); display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: var(--accent); font-size: 1.2rem; flex-shrink: 0;
+    }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .stat-box { background: var(--bg); padding: 12px; border-radius: 12px; text-align: center; }
+    .stat-box strong { display: block; font-size: 1.35rem; color: var(--primary); }
+    .stat-box span { font-size: 0.78rem; color: var(--muted); }
+
+    /* Teacher Attendance Row */
+    .att-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .att-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .att-info img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #e2e8f0; }
+    .att-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .att-btn {
+      padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    }
+    .att-btn.sel-P  { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .att-btn.sel-F  { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .att-btn.sel-1F { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .att-btn.sel-T  { background: #d97706; color: #fff; border-color: #d97706; }
+    .att-btn.sel-FJ { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .loader { text-align: center; padding: 30px; color: var(--muted); font-size: 0.9rem; }
+    .alert { padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 10px; }
+    .alert-err { background: #fee2e2; color: #991b1b; }
+    .alert-ok  { background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Física · 3.º EMS</h1>
+    <p id="headerSubtitle">Electromagnetismo · Prof. E. Medeiros</p>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="abrirModalAvisos()" title="Avisos">
+      📢<span class="badge-dot" id="avisosDot" style="display:none"></span>
+    </button>
+    <button class="icon-btn" id="btnDocenteHeader" style="display:none" onclick="cambiarTab('docente')">
+      📋 Lista
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. CURSO -->
+  <section id="sec-curso" class="section active">
+    <div class="pills" id="mesesPills"></div>
+    <div id="cursoLista"><div class="loader">Cargando contenidos del curso...</div></div>
+  </section>
+
+  <!-- 2. DATOS / SI -->
+  <section id="sec-datos" class="section">
+    <div id="bannerModoEscrito" class="alert alert-err" style="display:none">
+      🔒 <strong>Modo Escrito activo:</strong> Unidades ocultas temporalmente durante la evaluación presencial.
+    </div>
+    <div class="pills" id="ejesPills"></div>
+    <div id="datosLista"></div>
+  </section>
+
+  <!-- 3. FORO -->
+  <section id="sec-foro" class="section">
+    <div class="card">
+      <h3>Nueva consulta</h3>
+      <p style="margin-bottom:10px">Dejá tu duda sobre repartidos, ejercicios o fechas.</p>
+      <input type="text" id="foroAutor" placeholder="Tu nombre y grupo (ej. Sofía · 3.º 1)" />
+      <input type="text" id="foroTema" placeholder="Tema (ej. Ley de Coulomb)" />
+      <textarea id="foroConsulta" rows="2" placeholder="Escribí tu pregunta..."></textarea>
+      <button class="btn btn-primary btn-block" onclick="enviarForo()">Publicar consulta</button>
+    </div>
+    <div id="foroLista"></div>
+  </section>
+
+  <!-- 4. MI ESTADO (Login / Activación / Perfil Estudiante) -->
+  <section id="sec-estado" class="section">
+    <!-- Login -->
+    <div id="viewLogin" class="card">
+      <h3>Ingreso al panel personal</h3>
+      <p style="margin-bottom:12px">Ingresá tu cédula sin puntos ni guiones.</p>
+      <div id="loginMsg"></div>
+      <label>Cédula de Identidad</label>
+      <input type="tel" id="inputCI" placeholder="Ej. 51234567" maxlength="9" />
+      <div id="pinWrapper">
+        <label>PIN (4 dígitos)</label>
+        <input type="password" id="inputPIN" placeholder="••••" maxlength="4" inputmode="numeric" />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="procesarLogin()">Ingresar</button>
+    </div>
+
+    <!-- Activación Primer Ingreso + Selfie -->
+    <div id="viewActivar" class="card" style="display:none">
+      <span class="tag">Primer ingreso</span>
+      <h3 id="actNombre">¡Hola!</h3>
+      <p style="margin-bottom:12px">Creá tu PIN de 4 números y sacate una foto actual de tu rostro con la cámara frontal.</p>
+      <div id="actMsg"></div>
+      <label>Elegí un PIN de 4 dígitos</label>
+      <input type="password" id="actPIN" placeholder="Ej. 2580" maxlength="4" inputmode="numeric" />
+      <label>Foto de perfil (cámara frontal obligatoria)</label>
+      <input type="file" id="actFotoInput" accept="image/*" capture="user" onchange="previsualizarSelfie(event)" />
+      <div id="selfiePreviewBox" style="text-align:center; margin-bottom:10px; display:none">
+        <img id="selfiePreview" style="width:110px; height:110px; border-radius:50%; object-fit:cover; border:3px solid var(--accent)" />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="completarActivacion()">Activar mi cuenta</button>
+      <button class="btn btn-outline btn-block" style="margin-top:8px" onclick="cancelarActivacion()">Volver</button>
+    </div>
+
+    <!-- Panel Estudiante Autenticado -->
+    <div id="viewAlumno" style="display:none">
+      <div class="card">
+        <div class="profile-header">
+          <div id="alumnoAvatar" class="avatar"></div>
+          <div>
+            <h3 id="alumnoNombre"></h3>
+            <p id="alumnoGrupo"></p>
+          </div>
+        </div>
+        <div id="alumnoMensajeDocente" class="alert alert-ok" style="margin-top:12px; display:none"></div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <strong id="statFaltas">0</strong>
+            <span>Inasistencias</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statTardes">0</strong>
+            <span>Llegadas tarde</span>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-block" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+
+      <div class="card">
+        <h3>Subir tarea o foto de ejercicio</h3>
+        <label>Actividad</label>
+        <select id="selectActividadEntrega"></select>
+        <label>Seleccionar foto o PDF</label>
+        <input type="file" id="inputArchivoEntrega" accept="image/*,.pdf" />
+        <button class="btn btn-primary btn-block" onclick="subirArchivoEntrega()">Enviar entrega</button>
+        <div id="entregaMsg" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h3>Calificaciones y entregas</h3>
+        <div id="listaNotas"></div>
+      </div>
+
+      <div class="card">
+        <h3>Detalle de asistencia</h3>
+        <div id="listaAsistencia"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MODO DOCENTE: PASAR LISTA -->
+  <section id="sec-docente" class="section">
+    <div class="card">
+      <span class="tag">Modo Docente</span>
+      <h3>Pasar lista rápida</h3>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px">
+        <div>
+          <label>Fecha</label>
+          <input type="text" id="docFecha" />
+        </div>
+        <div>
+          <label>Tipo de clase</label>
+          <select id="docTipoClase">
+            <option value="Teórico">Teórico (Todos)</option>
+            <option value="Prác. A">Práctico Subgrupo A</option>
+            <option value="Prác. B">Práctico Subgrupo B</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:8px">
+        <select id="docFiltroGrupo" onchange="renderListaDocente()">
+          <option value="TODOS">Todos los grupos</option>
+        </select>
+        <select id="docFiltroSub" onchange="renderListaDocente()">
+          <option value="TODOS">Todos (A y B)</option>
+          <option value="A">Solo Subgrupo A</option>
+          <option value="B">Solo Subgrupo B</option>
+        </select>
+      </div>
+      <div id="docenteEstudiantesLista"></div>
+      <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="guardarListaHoy()">💾 Guardar asistencia en Planilla</button>
+      <div id="docenteMsg" style="margin-top:8px"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Avisos -->
+<div class="modal-backdrop" id="modalAvisos" onclick="if(event.target===this) cerrarModalAvisos()">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+      <h3>📢 Avisos del curso</h3>
+      <button class="btn btn-outline" onclick="cerrarModalAvisos()">Cerrar</button>
+    </div>
+    <div id="avisosLista"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-curso" onclick="cambiarTab('curso')">
+    <span class="nav-icon">📚</span>Curso
+  </button>
+  <button class="nav-item" id="nav-datos" onclick="cambiarTab('datos')">
+    <span class="nav-icon">📐</span>Datos / SI
+  </button>
+  <button class="nav-item" id="nav-foro" onclick="cambiarTab('foro')">
+    <span class="nav-icon">💬</span>Foro
+  </button>
+  <button class="nav-item" id="nav-estado" onclick="cambiarTab('estado')">
+    <span class="nav-icon">🎓</span>Mi Estado
+  </button>
+</nav>
+
+<script>
+  // URL DE TU GOOGLE APPS SCRIPT YA CONFIGURADA
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec';
+
+  let datosPublicos = { curso: [], datosSI: [], avisos: [], foro: [], modoSinUnidades: false };
+  let sesionActual = null;
+  let selfieBase64Comprimida = '';
+  let marcasAsistencia = {};
+
+  // Inicialización
+  window.addEventListener('DOMContentLoaded', () => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    const hoy = new Date();
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    document.getElementById('docFecha').value = `${dd}/${mm}`;
+    cargarDatosPublicos();
+  });
+
+  function cambiarTab(tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const sec = document.getElementById('sec-' + tab);
+    if (sec) sec.classList.add('active');
+    const nav = document.getElementById('nav-' + tab);
+    if (nav) nav.classList.add('active');
+  }
+
+  async function cargarDatosPublicos() {
+    try {
+      const res = await fetch(`${API_URL}?action=public`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      datosPublicos = data;
+      renderCurso();
+      renderDatosSI();
+      renderForo();
+      renderAvisos();
+    } catch (err) {
+      document.getElementById('cursoLista').innerHTML =
+        `<div class="alert alert-err">No se pudo conectar con la planilla. Verificá tu conexión.</div>`;
+    }
+  }
+
+  // --- RENDER CURSO ---
+  function renderCurso(mesSeleccionado) {
+    const meses = [...new Set(datosPublicos.curso.map(c => c.Mes))];
+    const activo = mesSeleccionado || meses[0] || '';
+    const pillsEl = document.getElementById('mesesPills');
+    pillsEl.innerHTML = meses.map(m =>
+      `<button class="pill ${m === activo ? 'active' : ''}" onclick="renderCurso('${m}')">${m}</button>`
+    ).join('');
+
+    const items = datosPublicos.curso.filter(c => c.Mes === activo);
+    const listaEl = document.getElementById('cursoLista');
+    if (!items.length) {
+      listaEl.innerHTML = '<div class="card"><p>Aún no hay materiales publicados para este mes.</p></div>';
+      return;
+    }
+
+    listaEl.innerHTML = items.map(item => {
+      const tagClass = item.Tipo === 'laboratorio' ? 'lab' : (item.Tipo === 'evaluacion' ? 'eval' : '');
+      return `
+        <div class="card">
+          <span class="tag ${tagClass}">${item.Tipo} · ${item.Tema}</span>
+          <h3>${item.Titulo}</h3>
+          <p>${item.Descripcion}</p>
+          ${item.Vence ? `<p style="margin-top:6px;color:#b45309;font-weight:600">⏳ Vence: ${item.Vence}</p>` : ''}
+          ${item.Enlace ? `<div class="card-footer"><a href="${item.Enlace}" target="_blank" class="btn btn-primary">Abrir recurso</a></div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    // Llenar selector de entregas
+    const sel = document.getElementById('selectActividadEntrega');
+    sel.innerHTML = datosPublicos.curso.map(c =>
+      `<option value="${c.ID}|${c.Titulo}">${c.Mes} · ${c.Titulo}</option>`
+    ).join('');
+  }
+
+  // --- RENDER DATOS / SI ---
+  function renderDatosSI(ejeSeleccionado) {
+    document.getElementById('bannerModoEscrito').style.display = datosPublicos.modoSinUnidades ? 'block' : 'none';
+    const ejes = [...new Set(datosPublicos.datosSI.map(d => d.Eje))];
+    const activo = ejeSeleccionado || ejes[0] || '';
+
+    document.getElementById('ejesPills').innerHTML = ejes.map(e =>
+      `<button class="pill ${e === activo ? 'active' : ''}" onclick="renderDatosSI('${e}')">${e.toUpperCase()}</button>`
+    ).join('');
+
+    const items = datosPublicos.datosSI.filter(d => d.Eje === activo);
+    document.getElementById('datosLista').innerHTML = items.map(d => `
+      <div class="card">
+        <span class="tag">${d.Magnitud}</span>
+        <h3>${d.Ecuacion}</h3>
+        ${datosPublicos.modoSinUnidades ? '' : `<p><strong>Unidad SI:</strong> ${d.Unidad}</p>`}
+        <p style="margin-top:4px">${d.Contexto_Validez}</p>
+      </div>
+    `).join('');
+  }
+
+  // --- RENDER FORO ---
+  function renderForo() {
+    const lista = document.getElementById('foroLista');
+    if (!datosPublicos.foro.length) {
+      lista.innerHTML = '<div class="card"><p>Todavía no hay consultas publicadas.</p></div>';
+      return;
+    }
+    lista.innerHTML = [...datosPublicos.foro].reverse().map(f => `
+      <div class="card">
+        <span class="tag">${f.Fecha} · ${f.Tema}</span>
+        <h3>${f.Autor}</h3>
+        <p>${f.Consulta}</p>
+        ${f.Respuesta_Docente ? `<div class="alert alert-ok" style="margin-top:10px"><strong>Respuesta docente:</strong> ${f.Respuesta_Docente}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  async function enviarForo() {
+    const autor = document.getElementById('foroAutor').value.trim();
+    const tema = document.getElementById('foroTema').value.trim() || 'Consulta general';
+    const consulta = document.getElementById('foroConsulta').value.trim();
+    if (!autor || !consulta) return alert('Completá tu nombre y la consulta.');
+
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'enviar_foro', autor, tema, consulta })
+    });
+    document.getElementById('foroConsulta').value = '';
+    alert('Consulta publicada correctamente.');
+    cargarDatosPublicos();
+  }
+
+  // --- AVISOS ---
+  function renderAvisos() {
+    const dot = document.getElementById('avisosDot');
+    dot.style.display = datosPublicos.avisos.length ? 'block' : 'none';
+    document.getElementById('avisosLista').innerHTML = datosPublicos.avisos.map(a => `
+      <div class="card">
+        <span class="tag">${a.Fecha} · ${a.Etiqueta}</span>
+        <p>${a.Mensaje}</p>
+      </div>
+    `).join('') || '<p>Sin avisos nuevos.</p>';
+  }
+  function abrirModalAvisos() { document.getElementById('modalAvisos').classList.add('open'); }
+  function cerrarModalAvisos() { document.getElementById('modalAvisos').classList.remove('open'); }
+
+  // --- LOGIN Y ACTIVACIÓN CON SELFIE ---
+  async function procesarLogin() {
+    const ci = document.getElementById('inputCI').value.trim();
+    const pin = document.getElementById('inputPIN').value.trim();
+    const msgEl = document.getElementById('loginMsg');
+    if (!ci) {
+      msgEl.innerHTML = '<div class="alert alert-err">Ingresá tu cédula.</div>';
+      return;
+    }
+    msgEl.innerHTML = '<div class="loader">Verificando...</div>';
+
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'login', ci, pin })
+    });
+    const data = await res.json();
+    msgEl.innerHTML = '';
+
+    if (!data.ok) {
+      msgEl.innerHTML = `<div class="alert alert-err">${data.error}</div>`;
+      return;
+    }
+
+    if (data.requiereActivacion) {
+      document.getElementById('viewLogin').style.display = 'none';
+      document.getElementById('viewActivar').style.display = 'block';
+      document.getElementById('actNombre').textContent = `¡Hola, ${data.nombre}! (${data.grupo})`;
+      return;
+    }
+
+    if (data.rol === 'docente') {
+      sesionActual = { ...data, ci, pin };
+      document.getElementById('btnDocenteHeader').style.display = 'inline-block';
+      document.getElementById('headerSubtitle').textContent = 'Modo Docente Activo';
+      inicializarPanelDocente();
+      cambiarTab('docente');
+      return;
+    }
+
+    sesionActual = data;
+    mostrarPanelAlumno();
+  }
+
+  function previsualizarSelfie(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxSide = 320;
+        const scale = Math.min(maxSide / img.width, maxSide / img.height, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        selfieBase64Comprimida = canvas.toDataURL('image/jpeg', 0.75);
+        document.getElementById('selfiePreview').src = selfieBase64Comprimida;
+        document.getElementById('selfiePreviewBox').style.display = 'block';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function completarActivacion() {
+    const ci = document.getElementById('inputCI').value.trim();
+    const pin = document.getElementById('actPIN').value.trim();
+    const msgEl = document.getElementById('actMsg');
+
+    if (!/^\d{4}$/.test(pin)) {
+      msgEl.innerHTML = '<div class="alert alert-err">El PIN debe tener 4 números.</div>';
+      return;
+    }
+    if (!selfieBase64Comprimida) {
+      msgEl.innerHTML = '<div class="alert alert-err">Debés tomar una foto de tu rostro con la cámara frontal para activar tu cuenta.</div>';
+      return;
+    }
+
+    msgEl.innerHTML = '<div class="loader">Guardando foto y activando cuenta...</div>';
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'activar', ci, pin, fotoBase64: selfieBase64Comprimida })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      msgEl.innerHTML = `<div class="alert alert-err">${data.error}</div>`;
+      return;
+    }
+    sesionActual = data;
+    document.getElementById('viewActivar').style.display = 'none';
+    mostrarPanelAlumno();
+  }
+
+  function cancelarActivacion() {
+    document.getElementById('viewActivar').style.display = 'none';
+    document.getElementById('viewLogin').style.display = 'block';
+  }
+
+  function mostrarPanelAlumno() {
+    document.getElementById('viewLogin').style.display = 'none';
+    document.getElementById('viewAlumno').style.display = 'block';
+
+    const est = sesionActual.estudiante;
+    document.getElementById('alumnoNombre').textContent = est.nombre;
+    document.getElementById('alumnoGrupo').textContent = `${est.grupo} · Subgrupo ${est.subgrupo} · CI ${est.ci}`;
+
+    const av = document.getElementById('alumnoAvatar');
+    if (est.fotoUrl) {
+      av.innerHTML = `<img src="${est.fotoUrl}" class="avatar" />`;
+    } else {
+      av.textContent = est.nombre.charAt(0);
+    }
+
+    const msgDoc = document.getElementById('alumnoMensajeDocente');
+    if (est.mensajeDocente) {
+      msgDoc.style.display = 'block';
+      msgDoc.textContent = est.mensajeDocente;
+    }
+
+    document.getElementById('statFaltas').textContent = sesionActual.asistencia.faltas;
+    document.getElementById('statTardes').textContent = sesionActual.asistencia.tardes;
+
+    document.getElementById('listaNotas').innerHTML = sesionActual.notas.map(n => `
+      <div style="padding:8px 0; border-bottom:1px solid var(--border)">
+        <strong>${n.Titulo_Actividad}</strong> — Nota: <strong>${n.Nota || n.Estado}</strong>
+        ${n.Devolucion ? `<p>${n.Devolucion}</p>` : ''}
+      </div>
+    `).join('') || '<p>Aún no hay calificaciones registradas.</p>';
+
+    document.getElementById('listaAsistencia').innerHTML = sesionActual.asistencia.detalle.map(a => `
+      <div style="padding:6px 0; border-bottom:1px solid var(--border)">
+        <strong>${a.fecha}:</strong> ${a.tipo}
+      </div>
+    `).join('') || '<p>Sin inasistencias ni llegadas tarde registradas.</p>';
+  }
+
+  function cerrarSesion() {
+    sesionActual = null;
+    document.getElementById('viewAlumno').style.display = 'none';
+    document.getElementById('viewLogin').style.display = 'block';
+    document.getElementById('inputPIN').value = '';
+  }
+
+  // --- SUBIR ENTREGA ---
+  function subirArchivoEntrega() {
+    const file = document.getElementById('inputArchivoEntrega').files[0];
+    const msgEl = document.getElementById('entregaMsg');
+    if (!file) {
+      msgEl.innerHTML = '<div class="alert alert-err">Elegí una foto o archivo PDF primero.</div>';
+      return;
+    }
+    const [idActividad, tituloActividad] = document.getElementById('selectActividadEntrega').value.split('|');
+    msgEl.innerHTML = '<div class="loader">Subiendo entrega a Drive...</div>';
+
+    const reader = new FileReader();
+    reader.onload = async e => {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'subir_entrega',
+          ci: sesionActual.estudiante.ci,
+          idActividad,
+          tituloActividad,
+          nombreArchivo: file.name,
+          archivoBase64: e.target.result
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        msgEl.innerHTML = '<div class="alert alert-ok">✅ ¡Entrega subida con éxito!</div>';
+        document.getElementById('inputArchivoEntrega').value = '';
+      } else {
+        msgEl.innerHTML = `<div class="alert alert-err">${data.error}</div>`;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // --- MODO DOCENTE: PASAR LISTA ---
+  function inicializarPanelDocente() {
+    const grupos = [...new Set(sesionActual.estudiantes.map(e => e.grupo))];
+    const selG = document.getElementById('docFiltroGrupo');
+    selG.innerHTML = '<option value="TODOS">Todos los grupos</option>' +
+      grupos.map(g => `<option value="${g}">${g}</option>`).join('');
+    sesionActual.estudiantes.forEach(e => { marcasAsistencia[e.ci] = 'P'; });
+    renderListaDocente();
+  }
+
+  function renderListaDocente() {
+    const fG = document.getElementById('docFiltroGrupo').value;
+    const fS = document.getElementById('docFiltroSub').value;
+    const filtrados = sesionActual.estudiantes.filter(e =>
+      (fG === 'TODOS' || e.grupo === fG) && (fS === 'TODOS' || e.subgrupo === fS)
+    );
+
+    document.getElementById('docenteEstudiantesLista').innerHTML = filtrados.map(e => {
+      const est = marcasAsistencia[e.ci] || 'P';
+      const foto = e.fotoUrl || 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+      return `
+        <div class="att-row">
+          <div class="att-info">
+            <img src="${foto}" />
+            <div>
+              <strong style="font-size:0.88rem">${e.nombre}</strong>
+              <div style="font-size:0.75rem;color:var(--muted)">${e.grupo} · Sub ${e.subgrupo}</div>
+            </div>
+          </div>
+          <div class="att-btns">
+            ${['P','F','1F','T','FJ'].map(cod => `
+              <button class="att-btn ${est === cod ? 'sel-' + cod : ''}" onclick="marcarAlumno('${e.ci}','${cod}')">${cod}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function marcarAlumno(ci, cod) {
+    marcasAsistencia[ci] = cod;
+    renderListaDocente();
+  }
+
+  async function guardarListaHoy() {
+    const fecha = document.getElementById('docFecha').value.trim();
+    const tipo = document.getElementById('docTipoClase').value;
+    const etiquetaFecha = `${fecha} (${tipo})`;
+    const msgEl = document.getElementById('docenteMsg');
+    msgEl.innerHTML = '<div class="loader">Guardando lista en Planilla Cohorte 2027...</div>';
+
+    const fG = document.getElementById('docFiltroGrupo').value;
+    const fS = document.getElementById('docFiltroSub').value;
+    const marcasFiltradas = {};
+    sesionActual.estudiantes.forEach(e => {
+      if ((fG === 'TODOS' || e.grupo === fG) && (fS === 'TODOS' || e.subgrupo === fS)) {
+        marcasFiltradas[e.ci] = marcasAsistencia[e.ci] || 'P';
+      }
+    });
+
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'guardar_lista',
+        ci: sesionActual.ci,
+        pin: sesionActual.pin,
+        etiquetaFecha,
+        marcas: marcasFiltradas
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      msgEl.innerHTML = `<div class="alert alert-ok">✅ Lista "${etiquetaFecha}" guardada correctamente.</div>`;
+    } else {
+      msgEl.innerHTML = `<div class="alert alert-err">${data.error}</div>`;
+    }
+  }
+</script>
+</body>
+</html>
