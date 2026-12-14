@@ -1,8 +1,12 @@
-const CACHE_NAME = 'aula-fisica-v3';
+const CACHE_NAME = 'aula-fisica-v4';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './img/reglamdcirculacion.jpg',
+  './img/regladelamanoderecha.jpg',
+  './img/campomagneticoespira.jpg',
+  './img/reglafuerzamagnetica.jpg'
 ];
 
 self.addEventListener('install', event => {
