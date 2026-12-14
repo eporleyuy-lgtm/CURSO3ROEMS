@@ -2,11 +2,11 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0f172a">
     <title>Aula Virtual — Física 3.º EMS</title>
-    <!-- Tailwind CSS -->
+    <link rel="manifest" href="manifest.json">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,9 +14,7 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         brand: {
                             50: '#eff6ff',
@@ -32,14 +30,14 @@
         }
     </script>
     <style>
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Flecha vectorial explícita para notación física rigurosa */
+        html.font-scale-0 { font-size: 16px; }
+        html.font-scale-1 { font-size: 18px; }
+        html.font-scale-2 { font-size: 20px; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Flecha vectorial explícita */
         .vec {
             position: relative;
             display: inline-block;
@@ -57,132 +55,193 @@
             font-weight: 700;
             line-height: 1;
         }
-        /* Simulación de marco móvil en escritorio */
-        .phone-frame {
-            max-width: 430px;
-            margin: 1rem auto;
-            border-radius: 2.25rem;
-            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 10px #1e293b;
-            height: calc(100vh - 2rem);
-            overflow: hidden;
-            position: relative;
-        }
-        .full-frame {
-            max-width: 960px;
-            margin: 0 auto;
-            min-height: 100vh;
-            position: relative;
-        }
     </style>
 </head>
-<body class="bg-slate-200 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+<body class="bg-slate-100 text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900 min-h-screen flex flex-col">
 
-    <!-- Contenedor Principal Adaptable (Vista Móvil Simulada vs Vista Expandida) -->
-    <div id="app-wrapper" class="phone-frame bg-slate-50 flex flex-col transition-all duration-300">
+    <div class="max-w-3xl w-full mx-auto bg-slate-50 min-h-screen flex flex-col shadow-sm border-x border-slate-200/80 relative">
 
-        <!-- ENCABEZADO SUPERIOR FIJO Y COMPACTO -->
-        <header class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 text-white px-4 py-3 shrink-0 shadow-md z-20">
+        <!-- ENCABEZADO SUPERIOR COMPACTO -->
+        <header class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 text-white px-4 py-3 sticky top-0 z-30 shadow-md">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-brand-500/20 border border-brand-400/30 flex items-center justify-center text-lg shadow-inner shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-brand-500/20 border border-brand-400/30 flex items-center justify-center text-lg shrink-0">
                         ⚛️
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">Física — 3.º EMS</h1>
-                            <span id="header-group-badge" class="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full shrink-0">
+                            <h1 class="text-base font-extrabold tracking-tight leading-tight truncate">Física · 3.º EMS</h1>
+                            <span id="header-group-badge" class="text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full shrink-0">
                                 3.º 1
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-300 font-medium truncate">Prof. Ernesto Medeiros</p>
+                        <p class="text-xs text-slate-300 font-medium truncate">Prof. Ernesto Medeiros</p>
                     </div>
                 </div>
 
-                <!-- Controles compactos en esquina superior derecha -->
+                <!-- Controles superiores: Tamaño de letra, Avisos y Lista (solo docente) -->
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="font-scale-btn" onclick="cycleFontSize()" title="Cambiar tamaño de letra" aria-label="Cambiar tamaño de letra"
+                        class="min-h-[44px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-xs font-extrabold tracking-tight text-white transition">
+                        A
+                    </button>
+
                     <button onclick="openAnnouncementsModal()" title="Avisos del curso" aria-label="Avisos del curso"
-                        class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center justify-center text-base transition">
+                        class="relative min-h-[44px] w-11 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center justify-center text-base transition">
                         <span>📢</span>
-                        <span id="announcement-badge" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-slate-900 animate-pulse"></span>
+                        <span id="announcement-badge" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-slate-900"></span>
                     </button>
 
-                    <button onclick="openAboutModal()" title="Acerca del aula y referencias" aria-label="Acerca del aula y referencias"
-                        class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center justify-center text-sm font-bold text-slate-200 transition">
-                        ⓘ
-                    </button>
-
-                    <button id="toggle-view-btn" onclick="toggleViewportMode()" title="Alternar vista celular / pantalla completa"
-                        class="hidden sm:flex items-center gap-1 text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 h-9 rounded-xl border border-white/15 transition">
-                        <span id="view-icon">🖥️</span>
-                        <span id="view-label">Expandir</span>
+                    <!-- Botón Lista: oculto por defecto; aparece únicamente al iniciar sesión docente -->
+                    <button id="btn-teacher-roster" onclick="switchTab('lista')" title="Pasar lista" aria-label="Pasar lista"
+                        class="hidden min-h-[44px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-xs font-extrabold flex items-center gap-1 shadow-sm transition">
+                        <span>📋</span>
+                        <span>Lista</span>
                     </button>
                 </div>
             </div>
         </header>
 
-        <!-- ÁREA DE CONTENIDO DESPLAZABLE -->
-        <main id="main-scroll" class="flex-1 overflow-y-auto px-4 pt-3.5 pb-24 space-y-3.5">
+        <!-- ÁREA PRINCIPAL -->
+        <main id="main-scroll" class="flex-1 px-4 pt-4 pb-28 space-y-4">
 
             <!-- ========================================== -->
-            <!-- PESTAÑA 1: CURSO (MES + TEMA + ICONOS)     -->
+            <!-- PESTAÑA 1: CURSO (BITÁCORA MENSUAL)        -->
             <!-- ========================================== -->
-            <section id="tab-curso" class="space-y-3">
-                <!-- Filtros rápidos por tipo de recurso -->
+            <section id="tab-curso" class="space-y-3.5">
+
+                <!-- Banner informativo cuando el estudiante inició sesión -->
+                <div id="student-session-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-lg shrink-0">🔗</span>
+                        <p class="text-xs text-emerald-950 font-medium leading-snug">
+                            Sesión activa de <strong id="banner-student-name">Estudiante</strong>: al abrir simuladores o formularios tus datos se cargan automáticamente.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Selector horizontal de Meses -->
+                <div id="month-pills-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                <!-- Filtros rápidos por tipo de actividad -->
                 <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                     <button onclick="setCourseFilter('todos')" data-filter="todos"
-                        class="filter-chip active shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition">
+                        class="filter-chip min-h-[44px] shrink-0 px-3.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition">
                         Todos
                     </button>
                     <button onclick="setCourseFilter('material')" data-filter="material"
-                        class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                        class="filter-chip min-h-[44px] shrink-0 px-3.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
                         📄 Materiales
                     </button>
                     <button onclick="setCourseFilter('laboratorio')" data-filter="laboratorio"
-                        class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                        class="filter-chip min-h-[44px] shrink-0 px-3.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
                         🔬 Lab / Simuladores
                     </button>
                     <button onclick="setCourseFilter('evaluacion')" data-filter="evaluacion"
-                        class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                        class="filter-chip min-h-[44px] shrink-0 px-3.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
                         📝 Evaluaciones
                     </button>
                 </div>
 
-                <!-- Lista de tarjetas mensuales -->
-                <div id="months-container" class="space-y-2.5"></div>
-
-                <!-- Enlace discreto al pie para ver referencias de íconos/colores -->
-                <div class="pt-1 text-center">
-                    <button onclick="openAboutModal()" class="text-[11px] font-semibold text-slate-400 hover:text-brand-600 transition">
-                        ⓘ Ver referencias de colores, íconos y modalidades
-                    </button>
+                <!-- Tarjetas de actividades del mes seleccionado -->
+                <div id="course-cards-container" class="space-y-3">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-xs text-slate-500">
+                        Cargando contenidos del curso desde Google Sheets...
+                    </div>
                 </div>
             </section>
 
             <!-- ========================================== -->
-            <!-- PESTAÑA 2: FORO DE CONSULTAS POR TEMA      -->
+            <!-- PESTAÑA 2: DATOS / SI (MODO ESCRITO REMOTO)-->
+            <!-- ========================================== -->
+            <section id="tab-formulas" class="hidden space-y-4">
+
+                <!-- Aviso visible solo cuando el docente activó I1 = SÍ en Datos_SI -->
+                <div id="exam-units-banner" class="hidden bg-amber-50 border-l-4 border-amber-500 rounded-xl p-3.5 text-xs text-amber-950 font-semibold leading-relaxed">
+                    🔒 Modo Evaluación activo: títulos, condiciones de validez y unidades del SI ocultos por el docente.
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-sm font-extrabold text-slate-900">Modelos y Ecuaciones por Tema</h2>
+                        <span id="datos-si-badge" class="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">Contexto físico</span>
+                    </div>
+
+                    <!-- Filtros por eje temático -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        <button onclick="setDataTopicFilter('todos')" data-datatopic="todos"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-bold bg-brand-600 text-white transition">
+                            Todos
+                        </button>
+                        <button onclick="setDataTopicFilter('electrostatica')" data-datatopic="electrostatica"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Electrostática
+                        </button>
+                        <button onclick="setDataTopicFilter('circuitos')" data-datatopic="circuitos"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Circuitos
+                        </button>
+                        <button onclick="setDataTopicFilter('magnetismo')" data-datatopic="magnetismo"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Magnetismo
+                        </button>
+                        <button onclick="setDataTopicFilter('induccion')" data-datatopic="induccion"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Inducción
+                        </button>
+                    </div>
+
+                    <div id="equations-list" class="grid grid-cols-1 gap-2.5 text-xs"></div>
+                </div>
+
+                <!-- Constantes físicas de referencia -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Constantes Físicas de Referencia</h3>
+                    <div id="constants-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+                </div>
+
+                <!-- Conversor rápido de prefijos SI (se oculta en Modo Escrito) -->
+                <div id="si-converter-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Conversor de Prefijos SI</h3>
+                    <div class="flex gap-2">
+                        <input id="conv-val" type="number" value="4.5" step="any" oninput="convertSI()"
+                            class="w-28 min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-bold text-slate-900">
+                        <select id="conv-prefix" onchange="convertSI()"
+                            class="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-700">
+                            <option value="1e-9">nano (n) · 10⁻⁹</option>
+                            <option value="1e-6" selected>micro (μ) · 10⁻⁶</option>
+                            <option value="1e-3">mili (m) · 10⁻³</option>
+                            <option value="1e3">kilo (k) · 10³</option>
+                            <option value="1e6">mega (M) · 10⁶</option>
+                        </select>
+                    </div>
+                    <div class="bg-brand-50 border border-brand-100 rounded-xl p-3 text-xs font-mono font-bold text-brand-900" id="conv-result">
+                        = 4.50e-6 (0.0000045 en unidad base SI)
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PESTAÑA 3: FORO DE CONSULTAS               -->
             <!-- ========================================== -->
             <section id="tab-foro" class="hidden space-y-4">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-extrabold text-slate-900">Foro de Consultas del Curso</h2>
-                        <span class="text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
-                            Moderado en Sheets
+                        <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                            Moderado
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500">
-                        Dejá tu duda sobre ejercicios, prácticos o simuladores. Las respuestas del docente quedan fijadas para todo el grupo.
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Dejá tu duda sobre repartidos, prácticos o simuladores. Las respuestas del docente quedan publicadas para todo el grupo.
                     </p>
-                    <div class="space-y-2">
-                        <select id="forum-topic-select" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <option value="Junio · Magnetismo">Tema: Junio — Magnetismo y Fuerza de Lorentz</option>
-                            <option value="Mayo · Circuitos">Tema: Mayo — Circuitos y Ley de Ohm</option>
-                            <option value="Abril · Campo Eléctrico">Tema: Abril — Campo Eléctrico</option>
-                            <option value="Marzo · Electrostática">Tema: Marzo — Electrostática y Carga Eléctrica</option>
-                        </select>
-                        <textarea id="forum-input" rows="2" placeholder="Escribí tu consulta aquí..."
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
-                        <button onclick="addForumPost()"
-                            class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-xs font-bold shadow-sm transition">
+                    <div class="space-y-2.5">
+                        <input id="forum-topic-input" type="text" placeholder="Tema (ej: Electrostática · Repartido 1)"
+                            class="w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <textarea id="forum-input" rows="3" placeholder="Escribí tu consulta aquí..."
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                        <button id="btn-send-forum" onclick="addForumPost()"
+                            class="w-full min-h-[48px] rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-xs font-bold shadow-xs transition">
                             Publicar consulta en el foro
                         </button>
                     </div>
@@ -192,354 +251,333 @@
             </section>
 
             <!-- ========================================== -->
-            <!-- PESTAÑA 3: DATOS, CONSTANTES Y ECUACIONES  -->
-            <!-- ========================================== -->
-            <section id="tab-formulas" class="hidden space-y-3.5">
-
-                <!-- Interruptor docente desde Google Sheets -->
-                <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">
-                                Control Docente (Drive)
-                            </span>
-                        </div>
-                        <p class="text-xs font-bold mt-1">Modo Escrito: Solo símbolos</p>
-                        <p class="text-[11px] text-slate-300 truncate">Oculta títulos, contexto y unidades SI para interpretar.</p>
-                    </div>
-                    <button id="toggle-units-btn" onclick="toggleExamUnitsMode()"
-                        class="shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 border border-white/20 text-white transition">
-                        🔓 Activar
-                    </button>
-                </div>
-
-                <!-- Banner visible solo cuando el docente activa el modo escrito -->
-                <div id="exam-units-banner" class="hidden bg-amber-50 border-l-4 border-amber-500 rounded-xl p-3 text-xs text-amber-900 font-semibold">
-                    🔒 Modo Evaluación activo: títulos, descripciones y unidades del SI ocultos por el docente.
-                </div>
-
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-extrabold text-slate-900">Modelos y Ecuaciones por Tema</h2>
-                        <span class="text-[10px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">Contexto físico</span>
-                    </div>
-
-                    <!-- Filtros por eje temático para evitar listas interminables -->
-                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                        <button onclick="setDataTopicFilter('todos')" data-datatopic="todos"
-                            class="data-topic-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-brand-600 text-white transition">
-                            Todos
-                        </button>
-                        <button onclick="setDataTopicFilter('electrostatica')" data-datatopic="electrostatica"
-                            class="data-topic-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                            Electrostática
-                        </button>
-                        <button onclick="setDataTopicFilter('circuitos')" data-datatopic="circuitos"
-                            class="data-topic-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                            Circuitos
-                        </button>
-                        <button onclick="setDataTopicFilter('magnetismo')" data-datatopic="magnetismo"
-                            class="data-topic-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                            Magnetismo
-                        </button>
-                        <button onclick="setDataTopicFilter('induccion')" data-datatopic="induccion"
-                            class="data-topic-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                            Inducción
-                        </button>
-                    </div>
-
-                    <div id="equations-list" class="grid grid-cols-1 gap-2 text-xs"></div>
-                </div>
-
-                <!-- Constantes físicas útiles -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Constantes Físicas de Referencia</h3>
-                    <div id="constants-grid" class="grid grid-cols-2 gap-2 text-[11px]"></div>
-                </div>
-
-                <!-- Conversor rápido de prefijos SI (se oculta automáticamente en modo escrito) -->
-                <div id="si-converter-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Conversor de Prefijos SI</h3>
-                    <div class="flex gap-2">
-                        <input id="conv-val" type="number" value="4.5" step="any" oninput="convertSI()"
-                            class="w-28 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900">
-                        <select id="conv-prefix" onchange="convertSI()"
-                            class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                            <option value="1e-9">nano (n) · 10⁻⁹</option>
-                            <option value="1e-6" selected>micro (μ) · 10⁻⁶</option>
-                            <option value="1e-3">mili (m) · 10⁻³</option>
-                            <option value="1e3">kilo (k) · 10³</option>
-                            <option value="1e6">mega (M) · 10⁶</option>
-                        </select>
-                    </div>
-                    <div class="bg-brand-50 border border-brand-100 rounded-xl p-3 text-xs font-mono font-bold text-brand-900" id="conv-result">
-                        = 4.50 × 10⁻⁶ (0.0000045 en unidad base SI)
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- PESTAÑA 4: MI ESTADO (ACCESO + PANEL)      -->
+            <!-- PESTAÑA 4: MI ESTADO (LOGIN + SELFIE + NOTAS) -->
             <!-- ========================================== -->
             <section id="tab-estado" class="hidden space-y-4">
 
-                <!-- PANTALLA DE LOGIN / ACTIVACIÓN CON LISTA OFICIAL -->
-                <div id="student-login-card" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                <!-- PANTALLA DE ACCESO / ACTIVACIÓN -->
+                <div id="student-login-card" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
                     <div class="text-center space-y-1.5">
                         <div id="auth-header-icon" class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-2xl mx-auto border border-brand-100">
                             🔐
                         </div>
                         <h2 id="auth-header-title" class="text-lg font-extrabold text-slate-900">Acceso Estudiantil</h2>
-                        <p id="auth-header-desc" class="text-xs text-slate-500 leading-relaxed">
-                            Ingresá tu documento (cargado desde la lista oficial del liceo). Si es tu primer ingreso, podrás crear tu propio PIN de 4 dígitos.
+                        <p id="auth-header-desc" class="text-xs text-slate-600 leading-relaxed">
+                            Ingresá tu Cédula de Identidad sin puntos ni guiones. Si es tu primer ingreso, activarás tu cuenta con tu PIN de 4 dígitos y una foto selfie.
                         </p>
                     </div>
 
-                    <!-- PASO 1: VERIFICAR CÉDULA EN LA LISTA OFICIAL -->
+                    <!-- PASO 1: VERIFICAR CÉDULA -->
                     <div id="auth-step-ci" class="space-y-3">
                         <div>
-                            <label for="login-ci" class="block text-xs font-bold text-slate-700 mb-1">Cédula de Identidad (sin puntos ni guiones)</label>
+                            <label for="login-ci" class="block text-xs font-bold text-slate-700 mb-1.5">Cédula de Identidad</label>
                             <input id="login-ci" type="tel" inputmode="numeric" maxlength="8" placeholder="Ej: 51234567"
                                 onkeydown="if(event.key==='Enter') checkStudentCI()"
-                                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base font-bold tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                class="w-full min-h-[52px] rounded-xl border border-slate-300 bg-slate-50 px-4 text-base font-bold tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
-
                         <button id="btn-check-ci" onclick="checkStudentCI()"
-                            class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-sm font-bold shadow-md transition">
+                            class="w-full min-h-[52px] rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition">
                             Continuar →
                         </button>
                     </div>
 
-                    <!-- PASO 2A: ESTUDIANTE YA ACTIVADO (PIDE SU PIN) -->
+                    <!-- PASO 2A: INGRESO CON PIN EXISTENTE -->
                     <div id="auth-step-pin" class="hidden space-y-3">
-                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                <span id="found-role-badge" class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                                     ✓ En lista oficial
                                 </span>
-                                <p id="found-student-name" class="text-sm font-extrabold text-slate-900 mt-1 truncate">Sofía Rodríguez</p>
-                                <p id="found-student-ci" class="text-[11px] text-slate-500">CI: 5.123.456-7</p>
+                                <p id="found-student-name" class="text-sm font-extrabold text-slate-900 mt-1 truncate"></p>
+                                <p id="found-student-ci" class="text-xs text-slate-500"></p>
                             </div>
-                            <button onclick="resetAuthStep()" class="text-xs font-bold text-brand-600 hover:underline shrink-0">
+                            <button onclick="resetAuthStep()" class="min-h-[44px] px-2.5 text-xs font-bold text-brand-600 hover:underline shrink-0">
                                 Cambiar
                             </button>
                         </div>
 
                         <div>
-                            <label for="login-pin" class="block text-xs font-bold text-slate-700 mb-1">Ingresá tu PIN de 4 dígitos</label>
+                            <label for="login-pin" class="block text-xs font-bold text-slate-700 mb-1.5">Ingresá tu PIN de 4 dígitos</label>
                             <input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
                                 onkeydown="if(event.key==='Enter') verifyExistingPin()"
-                                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base font-bold tracking-widest text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                class="w-full min-h-[52px] rounded-xl border border-slate-300 bg-slate-50 px-4 text-lg font-bold tracking-widest text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
 
-                        <label class="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
-                            <input id="remember-device" type="checkbox" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
-                            <span class="text-xs font-medium text-slate-600">Recordar mi sesión en este celular</span>
+                        <label class="flex items-center gap-2.5 py-1 cursor-pointer select-none">
+                            <input id="remember-device" type="checkbox" checked class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500">
+                            <span class="text-xs font-medium text-slate-700">Mantener sesión iniciada en este dispositivo</span>
                         </label>
 
                         <button id="btn-verify-pin" onclick="verifyExistingPin()"
-                            class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-sm font-bold shadow-md transition">
+                            class="w-full min-h-[52px] rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition">
                             Ingresar a mi espacio
                         </button>
                     </div>
 
-                    <!-- PASO 2B: PRIMER INGRESO (ESTUDIANTE DE LISTA OFICIAL CREA SU PIN) -->
-                    <div id="auth-step-activate" class="hidden space-y-3">
-                        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 space-y-1">
+                    <!-- PASO 2B: PRIMER INGRESO (PIN + SELFIE OBLIGATORIA) -->
+                    <div id="auth-step-activate" class="hidden space-y-3.5">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-1">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-full">
-                                    ✨ Primer ingreso · Activación
+                                    ✨ Primer ingreso
                                 </span>
                                 <button onclick="resetAuthStep()" class="text-xs font-bold text-slate-600 hover:underline">
                                     Cambiar
                                 </button>
                             </div>
-                            <p id="activate-student-name" class="text-sm font-extrabold text-slate-900 pt-1">Lucas Fernández</p>
-                            <p class="text-[11px] text-slate-600 leading-relaxed">
-                                Tu documento está habilitado en la lista oficial del curso. Elegí un PIN personal de 4 números (quedará guardado en la planilla del docente por si lo olvidás).
+                            <p id="activate-student-name" class="text-sm font-extrabold text-slate-900 pt-1"></p>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                Elegí un PIN personal de 4 números y sacate una selfie nítida de frente para que el docente pueda identificarte en clase.
                             </p>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label for="new-pin-1" class="block text-[11px] font-bold text-slate-700 mb-1">Creá tu PIN (4 dígitos)</label>
+                                <label for="new-pin-1" class="block text-xs font-bold text-slate-700 mb-1">Creá tu PIN</label>
                                 <input id="new-pin-1" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
-                                    class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-base font-bold tracking-widest text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    class="w-full min-h-[50px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-base font-bold tracking-widest text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div>
-                                <label for="new-pin-2" class="block text-[11px] font-bold text-slate-700 mb-1">Confirmá tu PIN</label>
+                                <label for="new-pin-2" class="block text-xs font-bold text-slate-700 mb-1">Confirmá PIN</label>
                                 <input id="new-pin-2" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
-                                    onkeydown="if(event.key==='Enter') activateNewStudentPin()"
-                                    class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-base font-bold tracking-widest text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    class="w-full min-h-[50px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-base font-bold tracking-widest text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                         </div>
 
-                        <label class="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
-                            <input id="remember-device-activate" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
-                            <span class="text-xs font-medium text-slate-600">Recordar mi sesión en este celular</span>
+                        <!-- Captura obligatoria de selfie -->
+                        <div class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-2xl p-4 text-center space-y-2.5">
+                            <img id="selfie-preview" src="" alt="Vista previa selfie" class="hidden w-24 h-24 rounded-2xl object-cover mx-auto border-2 border-emerald-500 shadow-xs">
+                            <label class="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold cursor-pointer hover:bg-emerald-50 transition">
+                                <span>🤳</span>
+                                <span id="selfie-btn-label">Tomar selfie con cámara frontal (obligatorio)</span>
+                                <input id="selfie-input" type="file" accept="image/*" capture="user" class="hidden" onchange="handleSelfieCapture(this)">
+                            </label>
+                            <p class="text-[11px] text-slate-500">La foto se comprime automáticamente antes de guardarse en Drive.</p>
+                        </div>
+
+                        <label class="flex items-center gap-2.5 py-1 cursor-pointer select-none">
+                            <input id="remember-device-activate" type="checkbox" checked class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500">
+                            <span class="text-xs font-medium text-slate-700">Mantener sesión iniciada en este dispositivo</span>
                         </label>
 
                         <button id="btn-activate-pin" onclick="activateNewStudentPin()"
-                            class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-bold shadow-md transition">
-                            Guardar mi PIN y entrar
-                        </button>
-                    </div>
-
-                    <!-- Botones de demostración rápida para el docente -->
-                    <div class="pt-3 border-t border-slate-100 space-y-2">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center">Pruebas rápidas de demostración</p>
-                        <button onclick="fillDemoCredentials()"
-                            class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
-                            <span>⚡</span> Estudiante activo (CI: 51234567 · PIN: 1234)
-                        </button>
-                        <button onclick="fillDemoFirstLogin()"
-                            class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold flex items-center justify-center gap-2 transition">
-                            <span>✨</span> Simular 1.er ingreso sin PIN (CI: 54321987)
+                            class="w-full min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition">
+                            Guardar PIN, foto y entrar
                         </button>
                     </div>
                 </div>
 
-                <!-- PANEL PRIVADO DEL ESTUDIANTE (Desbloqueado) -->
+                <!-- PANEL PRIVADO DEL ESTUDIANTE (DESBLOQUEADO) -->
                 <div id="student-dashboard" class="hidden space-y-4">
 
-                    <!-- Encabezado de perfil + cerrar sesión -->
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div id="student-initials" class="w-11 h-11 rounded-2xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-base shadow-sm">
-                                SR
+                    <!-- Perfil + Cerrar sesión -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img id="student-avatar-img" src="" alt="Foto" class="hidden w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0">
+                            <div id="student-initials" class="w-12 h-12 rounded-2xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-base shrink-0">
+                                ES
                             </div>
-                            <div>
-                                <h2 id="student-name" class="text-sm font-extrabold text-slate-900">Sofía Rodríguez</h2>
-                                <p id="student-meta" class="text-xs text-slate-500">CI: 5.123.456-7 · Grupo 3.º 1</p>
+                            <div class="min-w-0">
+                                <h2 id="student-name" class="text-sm font-extrabold text-slate-900 truncate">Estudiante</h2>
+                                <p id="student-meta" class="text-xs text-slate-500 truncate"></p>
                             </div>
                         </div>
                         <button onclick="handleLogout()"
-                            class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-2 rounded-xl transition">
+                            class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition shrink-0">
                             Salir
                         </button>
                     </div>
 
-                    <!-- MENSAJE PERSONALIZADO DEL PROFESOR -->
-                    <div class="bg-gradient-to-r from-indigo-50 to-blue-50 border-l-4 border-brand-600 rounded-2xl p-4 shadow-sm space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-brand-800 flex items-center gap-1.5">
-                                <span>🔔</span> Mensaje del Profesor
-                            </span>
-                            <span class="text-[10px] font-semibold text-brand-600 bg-white px-2 py-0.5 rounded-full border border-brand-200">
-                                Directo desde Drive
-                            </span>
-                        </div>
-                        <p id="teacher-personal-msg" class="text-xs text-slate-800 leading-relaxed font-medium">
-                            "Excelente análisis gráfico en el laboratorio de Ley de Ohm. Revisá el ejercicio 4 del repartido de Mayo antes del escrito."
-                        </p>
+                    <!-- Mensaje personalizado del docente -->
+                    <div class="bg-gradient-to-r from-indigo-50 to-blue-50 border-l-4 border-brand-600 rounded-2xl p-4 shadow-xs space-y-1.5">
+                        <span class="text-xs font-extrabold text-brand-800 flex items-center gap-1.5">
+                            <span>🔔</span> Mensaje del Profesor
+                        </span>
+                        <p id="teacher-personal-msg" class="text-xs text-slate-800 leading-relaxed font-medium"></p>
                     </div>
 
-                    <!-- BARRA DE PROGRESO Y SEMÁFORO DE ASISTENCIA/ENTREGAS -->
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <!-- Asistencia y Progreso -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-700">Progreso de actividades</span>
-                            <span id="progress-percent-label" class="text-sm font-extrabold text-brand-600">75 %</span>
+                            <span class="text-xs font-bold text-slate-700">Progreso del curso</span>
+                            <span id="progress-percent-label" class="text-sm font-extrabold text-brand-600">0 %</span>
                         </div>
                         <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-brand-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 75%"></div>
+                            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-brand-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
                         </div>
 
-                        <!-- Indicador tipo semáforo -->
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span class="text-slate-500 font-medium">Estado general y asistencia:</span>
-                            <button id="attendance-summary-btn" onclick="openAttendanceModal()" title="Ver detalle de fechas"
-                                class="inline-flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 active:scale-95 border border-emerald-200 px-2.5 py-1 rounded-full transition cursor-pointer">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Al día (4 registros) <span class="text-[10px]">›</span>
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-600 font-medium">Registro de asistencia:</span>
+                            <button id="attendance-summary-btn" onclick="openAttendanceModal()"
+                                class="min-h-[42px] inline-flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 rounded-xl transition">
+                                Ver detalle ›
                             </button>
                         </div>
                     </div>
 
-                    <!-- SALA DE EVALUACIÓN EN TIEMPO REAL (CANDADO DE SESIÓN) -->
-                    <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">
-                                    En clase · Tiempo real
-                                </span>
-                                <h3 class="text-sm font-extrabold mt-1">Evaluación Rápida: Fuerza Magnética</h3>
-                            </div>
-                            <span class="text-xl">⏱️</span>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            Ingresá el código escrito en el pizarrón para habilitar el cuestionario. Solo admite <strong>un envío único por sesión</strong>.
-                        </p>
-                        <div id="realtime-exam-gate" class="flex gap-2">
-                            <input id="board-code-input" type="text" placeholder="Código (ej: TESLA26)"
-                                class="flex-1 rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-xs font-bold uppercase tracking-widest text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                            <button onclick="unlockRealtimeExam()"
-                                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition shrink-0">
-                                Habilitar
-                            </button>
-                        </div>
-                        <div id="realtime-exam-status" class="hidden text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 rounded-xl p-2.5">
-                            ✅ Evaluación entregada y bloqueada en el servidor.
-                        </div>
+                    <!-- Subir entrega directa a Google Drive -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Subir Tarea o Práctico a Drive</h3>
+                        <select id="upload-activity-select"
+                            class="w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-xs font-semibold text-slate-800">
+                        </select>
+                        <label class="block border-2 border-dashed border-brand-300 bg-brand-50/40 rounded-2xl p-4 text-center cursor-pointer hover:bg-brand-50 transition">
+                            <span class="text-xl block mb-1">📎</span>
+                            <span class="text-xs font-bold text-brand-700 block">Elegir foto del cuaderno o archivo PDF</span>
+                            <span id="dashboard-file-label" class="text-[11px] text-slate-500 mt-1 block">Ningún archivo seleccionado</span>
+                            <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleDashboardFileSelect(this)">
+                        </label>
+                        <button id="btn-dashboard-upload" onclick="submitDashboardUpload()"
+                            class="w-full min-h-[48px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition">
+                            📤 Enviar entrega a Drive
+                        </button>
                     </div>
 
-                    <!-- LISTA VISUAL DE ENTREGAS Y CALIFICACIONES -->
+                    <!-- Historial de Notas y Entregas -->
                     <div class="space-y-2.5">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">
-                            Mis Notas y Entregas (Presenciales y Virtuales)
+                            Mis Calificaciones y Entregas
                         </h3>
                         <div id="student-tasks-list" class="space-y-2.5"></div>
                     </div>
-
                 </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PESTAÑA 5: LISTA DOCENTE (SOLO DOCENTE)    -->
+            <!-- ========================================== -->
+            <section id="tab-lista" class="hidden space-y-4">
+                <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">
+                                Modo Docente
+                            </span>
+                            <h2 class="text-base font-extrabold mt-1">Pasar Lista por Tarjetas</h2>
+                        </div>
+                        <button onclick="switchTab('curso')" class="min-h-[42px] px-3 rounded-xl bg-white/10 text-xs font-bold">
+                            Cerrar
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-300 font-semibold mb-1">Fecha</label>
+                            <input id="roster-date" type="date"
+                                class="w-full min-h-[46px] rounded-xl bg-white/10 border border-white/20 px-3 text-xs font-bold text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 font-semibold mb-1">Tipo de clase</label>
+                            <select id="roster-class-type"
+                                class="w-full min-h-[46px] rounded-xl bg-slate-800 border border-white/20 px-3 text-xs font-bold text-white">
+                                <option value="Teórico">Teórico</option>
+                                <option value="Prác. A">Prác. A</option>
+                                <option value="Prác. B">Prác. B</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 font-semibold mb-1">Grupo</label>
+                            <select id="roster-group-filter" onchange="renderTeacherRosterCards()"
+                                class="w-full min-h-[46px] rounded-xl bg-slate-800 border border-white/20 px-3 text-xs font-bold text-white">
+                                <option value="TODOS">Todos los grupos</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 font-semibold mb-1">Subgrupo</label>
+                            <select id="roster-subgroup-filter" onchange="renderTeacherRosterCards()"
+                                class="w-full min-h-[46px] rounded-xl bg-slate-800 border border-white/20 px-3 text-xs font-bold text-white">
+                                <option value="TODOS">Todos</option>
+                                <option value="A">Subgrupo A</option>
+                                <option value="B">Subgrupo B</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="teacher-roster-cards" class="space-y-2.5"></div>
+
+                <button id="btn-save-roster" onclick="saveTeacherRoster()"
+                    class="w-full min-h-[54px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-md transition">
+                    💾 Guardar Lista en Google Sheets
+                </button>
             </section>
 
         </main>
 
-        <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (MOBILE-FIRST) -->
-        <nav class="bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 shrink-0 z-20 shadow-[0_-4px_12px_rgba(15,23,42,0.05)]">
+        <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (4 PESTAÑAS) -->
+        <nav class="bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 sticky bottom-0 z-30 shadow-[0_-4px_12px_rgba(15,23,42,0.05)]">
             <button onclick="switchTab('curso')" data-tab="curso"
-                class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-brand-600 bg-brand-50 font-bold transition">
-                <span class="text-lg leading-none">📅</span>
+                class="nav-btn min-h-[54px] flex flex-col items-center justify-center rounded-2xl text-brand-600 bg-brand-50 font-bold transition">
+                <span class="text-lg leading-none">📚</span>
                 <span class="text-[11px] mt-1">Curso</span>
             </button>
+            <button onclick="switchTab('formulas')" data-tab="formulas"
+                class="nav-btn min-h-[54px] flex flex-col items-center justify-center rounded-2xl text-slate-600 hover:bg-slate-50 font-medium transition">
+                <span class="text-lg leading-none">📐</span>
+                <span class="text-[11px] mt-1">Datos / SI</span>
+            </button>
             <button onclick="switchTab('foro')" data-tab="foro"
-                class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 hover:bg-slate-50 font-medium transition">
+                class="nav-btn min-h-[54px] flex flex-col items-center justify-center rounded-2xl text-slate-600 hover:bg-slate-50 font-medium transition">
                 <span class="text-lg leading-none">💬</span>
                 <span class="text-[11px] mt-1">Foro</span>
             </button>
-            <button onclick="switchTab('formulas')" data-tab="formulas"
-                class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 hover:bg-slate-50 font-medium transition">
-                <span class="text-lg leading-none">📊</span>
-                <span class="text-[11px] mt-1">Datos / SI</span>
-            </button>
             <button onclick="switchTab('estado')" data-tab="estado"
-                class="nav-btn relative flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 hover:bg-slate-50 font-medium transition">
-                <span id="nav-badge-dot" class="absolute top-1.5 right-5 w-2 h-2 rounded-full bg-rose-500"></span>
-                <span class="text-lg leading-none">👤</span>
+                class="nav-btn min-h-[54px] flex flex-col items-center justify-center rounded-2xl text-slate-600 hover:bg-slate-50 font-medium transition">
+                <span class="text-lg leading-none">🎓</span>
                 <span class="text-[11px] mt-1">Mi Estado</span>
             </button>
         </nav>
 
-        <!-- ========================================== -->
-        <!-- MODALES INTERACTIVOS                       -->
-        <!-- ========================================== -->
-        <div id="modal-backdrop" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
-            <div id="modal-box" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4 animate-[fadeIn_0.2s_ease-out]">
-            </div>
+        <!-- MODAL GENERAL -->
+        <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-end sm:items-center justify-center p-3">
+            <div id="modal-box" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4"></div>
         </div>
 
-        <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
-        <div id="toast" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg border border-white/10 whitespace-nowrap">
-        </div>
+        <!-- TOAST -->
+        <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-full shadow-lg border border-white/10 max-w-[90vw] text-center"></div>
 
     </div>
 
     <script>
         // =========================================================================
-        // 0. CONEXIÓN AL BACKEND GOOGLE APPS SCRIPT (PLANILLAS 2027)
+        // 1. CONFIGURACIÓN BACKEND GOOGLE APPS SCRIPT (PLANILLAS 2027)
         // =========================================================================
         const API_URL = 'https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec';
 
-        // Formatea fechas al estilo original del diseño: "Sáb 12/12" (soporta 12/12/26, 12/12/2026 e ISO)
+        let courseMonths = [];
+        let selectedMonthId = '';
+        let currentFilter = 'todos';
+        let currentDataTopic = 'todos';
+        let hideUnitsExamMode = false;
+        let announcementsList = [];
+        let forumPosts = [];
+        let physicsDataItems = [];
+
+        const physicsConstants = [
+            { symbol: '<em>e</em>', label: 'Carga elemental (<em>e</em>)', value: '1,60 × 10⁻¹⁹', unit: 'C' },
+            { symbol: '<em>k</em>₀', label: 'Constante eléctrica (<em>k</em>₀)', value: '9,0 × 10⁹', unit: 'N·m²/C²' },
+            { symbol: 'ε₀', label: 'Permitividad del vacío (ε₀)', value: '8,85 × 10⁻¹²', unit: 'C²/(N·m²)' },
+            { symbol: 'μ₀', label: 'Permeabilidad (μ₀)', value: '4π × 10⁻⁷', unit: 'T·m/A' },
+            { symbol: '<em>m</em>ₑ', label: 'Masa del electrón (<em>m</em>ₑ)', value: '9,11 × 10⁻³¹', unit: 'kg' },
+            { symbol: '<em>m</em><sub>p</sub>', label: 'Masa del protón (<em>m</em><sub>p</sub>)', value: '1,67 × 10⁻²⁷', unit: 'kg' }
+        ];
+
+        const sessionState = {
+            loggedIn: false,
+            isTeacher: false,
+            user: null,
+            attendance: [],
+            tasks: [],
+            rosterList: []
+        };
+
+        let pendingAuthUser = null;
+        let selfieBase64Data = '';
+        let dashboardSelectedFile = null;
+
+        // =========================================================================
+        // 2. UTILIDADES DE FECHA (CON DÍA DE LA SEMANA), FUENTE Y PARÁMETROS URL
+        // =========================================================================
         function formatCleanDate(raw) {
             if (!raw) return '';
             const str = String(raw).trim();
@@ -564,13 +602,12 @@
             return str;
         }
 
-        // Construye la URL con parámetros del estudiante conectado para simuladores/formularios externos
         function buildResourceUrl(baseUrl, taskTitle) {
             if (!baseUrl) return '';
-            if (!studentState.loggedIn || !studentState.currentStudent) {
+            if (!sessionState.loggedIn || !sessionState.user || sessionState.isTeacher) {
                 return baseUrl;
             }
-            const st = studentState.currentStudent;
+            const st = sessionState.user;
             const sep = baseUrl.includes('?') ? '&' : '?';
             const params = new URLSearchParams({
                 ci: st.ci || '',
@@ -588,317 +625,104 @@
             return `${baseUrl}${sep}${params.toString()}`;
         }
 
-        // =========================================================================
-        // 1. DATOS BASE / RESPALDO (SE ACTUALIZAN AUTOMÁTICAMENTE DESDE GOOGLE SHEETS)
-        // =========================================================================
-        let courseMonths = [
-            {
-                id: 'marzo',
-                month: 'Marzo',
-                topic: 'Electrostática y Carga Eléctrica',
-                status: 'completado',
-                open: false,
-                items: [
-                    { type: 'material', title: 'Repartido 1: Ley de Coulomb', meta: 'PDF · 6 págs. · Estructura atómica e interacción electrostática.' },
-                    { type: 'laboratorio', title: 'Simulador: Cargas puntuales', meta: 'Portal Simuladores · Práctica de fuerzas entre cargas.', url: 'https://tus-simuladores.github.io/coulomb' },
-                    { type: 'evaluacion', modality: 'presencial', title: '1.er Escrito: Ley de Coulomb', meta: 'Evaluación escrita presencial. Podés descargar la propuesta y la pauta de corrección, y ver tu nota en Mi Estado.' }
-                ]
-            },
-            {
-                id: 'abril',
-                month: 'Abril',
-                topic: 'Campo Eléctrico y Potencial',
-                status: 'completado',
-                open: false,
-                items: [
-                    { type: 'material', title: 'Repartido 2: Campo eléctrico', meta: 'PDF · 8 págs. · Líneas de campo y principio de superposición.' },
-                    { type: 'laboratorio', title: 'Simulador: Punto nulo de campo', meta: 'Portal Simuladores · Vectores de campo eléctrico.', url: 'https://tus-simuladores.github.io/campo-electrico' },
-                    { type: 'evaluacion', modality: 'virtual', title: 'Tarea: Cálculo vectorial de E', meta: 'Entrega virtual domiciliaria · Ya corregida.' }
-                ]
-            },
-            {
-                id: 'mayo',
-                month: 'Mayo',
-                topic: 'Corriente Eléctrica y Circuitos',
-                status: 'completado',
-                open: false,
-                items: [
-                    { type: 'material', title: 'Repartido 3: Ley de Ohm', meta: 'PDF · 7 págs. · Intensidad, diferencia de potencial y resistencia.' },
-                    { type: 'laboratorio', modality: 'presencial', title: 'Práctico Lab N.º 1: Curva I-V', meta: 'Trabajo experimental en laboratorio. Informe entregado en mano en clase.' },
-                    { type: 'evaluacion', modality: 'presencial', title: 'Clase de ejercicios: Circuitos', meta: 'Propuesta trabajada y corregida en el pizarrón (sin entrega). Ideal para repasar si faltaste.' }
-                ]
-            },
-            {
-                id: 'junio',
-                month: 'Junio',
-                topic: 'Magnetismo y Fuerza de Lorentz',
-                status: 'actual',
-                open: true,
-                items: [
-                    { type: 'material', title: 'Repartido 4: Campo magnético', meta: 'PDF · 9 págs. · Imanes, campo terrestre y regla de mano derecha.' },
-                    { type: 'laboratorio', title: 'Simulador: Fuerza magnética', meta: 'Portal Simuladores · Trayectoria de cargas en B uniforme.', url: 'https://tus-simuladores.github.io/fuerza-magnetica' },
-                    { type: 'laboratorio', modality: 'presencial', title: 'Práctico Lab N.º 2: Líneas de B', meta: 'Trabajo presencial en laboratorio (sin entrega virtual). Traer hoja milimetrada y brújula.' },
-                    { type: 'evaluacion', modality: 'presencial', title: 'Ejercicios de clase: Regla mano derecha', meta: 'Resolución guiada en el pizarrón. Se publica aquí la hoja de ejercicios y las respuestas de respaldo.' },
-                    { type: 'evaluacion', modality: 'virtual', title: 'Tarea: Fuerza de Lorentz', meta: 'Entrega virtual: subir foto del cuaderno o PDF desde Mi Estado.', dueDate: 'Vie 19/06' },
-                    { type: 'evaluacion', modality: 'presencial', title: '2.º Escrito: Magnetismo', meta: 'Evaluación escrita presencial. Luego del escrito se suben aquí la propuesta y la corrección, y la nota queda en Mi Estado.', dueDate: 'Mié 24/06' }
-                ]
-            }
-        ];
-
-        let announcementsList = [
-            {
-                badge: 'Aviso vigente · Laboratorio',
-                date: 'Hoy',
-                text: 'Mañana traer calculadora científica y hoja milimetrada para el práctico de campo magnético (<span class="vec">B</span>).',
-                highlight: true
-            },
-            {
-                badge: 'Recordatorio general',
-                date: 'Esta semana',
-                text: 'Las entregas virtuales se suben desde <strong>Mi Estado</strong>. Las actividades marcadas como <strong>🏫 Presencial</strong> se entregan o corrigen directamente en clase.',
-                highlight: false
-            }
-        ];
-
-        let forumPosts = [
-            {
-                author: 'Martín Pérez (3.º 1)',
-                topic: 'Junio · Magnetismo',
-                time: 'Hace 2 horas',
-                text: 'Profe, en el ejercicio 3 del repartido, si la carga es negativa, ¿el sentido de la fuerza magnética queda opuesto al que da la regla de la mano derecha?',
-                reply: 'Exacto, Martín. Aplicás la regla para carga positiva y luego invertís el sentido del vector fuerza porque q < 0.'
-            },
-            {
-                author: 'Camila Sosa (3.º 1)',
-                topic: 'Junio · Magnetismo',
-                time: 'Ayer',
-                text: '¿Para el práctico de mañana llevamos hoja milimetrada por grupo o una cada uno?',
-                reply: 'Traigan una por integrante así cada uno arma su propia gráfica en el informe.'
-            }
-        ];
-
-        let physicsDataItems = [
-            {
-                topic: 'electrostatica',
-                name: 'Carga eléctrica (<em>q</em>)',
-                unit: 'Coulomb (C)',
-                eq: 'q = n·e',
-                context: 'Cuantización de la carga eléctrica (<em>n</em> ∈ ℤ).'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Fuerza electrostática (<span class="vec">F</span>)',
-                unit: 'Newton (N)',
-                eq: 'F = k₀·|q₁·q₂| / r²',
-                context: 'Ley de Coulomb: válida para cargas puntuales en reposo en el vacío/aire.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Campo eléctrico (<span class="vec">E</span>)',
-                unit: 'N/C o V/m',
-                eq: '<span class="vec">E</span> = <span class="vec">F</span> / q',
-                context: 'Definición operativa de campo eléctrico sobre una carga de prueba <em>q</em>.'
-            },
-            {
-                topic: 'circuitos',
-                name: 'Intensidad de corriente (<em>I</em>)',
-                unit: 'Ampere (A)',
-                eq: 'I = Δq / Δt',
-                context: 'Corriente eléctrica estacionaria que atraviesa una sección transversal.'
-            },
-            {
-                topic: 'circuitos',
-                name: 'Diferencia de potencial (Δ<em>V</em>)',
-                unit: 'Volt (V)',
-                eq: 'ΔV = R·I',
-                context: 'Ley de Ohm: válida únicamente para conductores óhmicos a temperatura constante.'
-            },
-            {
-                topic: 'magnetismo',
-                name: 'Fuerza magnética sobre carga (<span class="vec">F</span>)',
-                unit: 'Newton (N) · B en Tesla (T)',
-                eq: 'F = |q|·v·B·sen(α)',
-                context: 'Carga <em>q</em> en movimiento con velocidad <span class="vec">v</span> en <span class="vec">B</span> uniforme.'
-            },
-            {
-                topic: 'magnetismo',
-                name: 'Fuerza sobre conductor (<span class="vec">F</span>)',
-                unit: 'Newton (N) · L en metro (m)',
-                eq: 'F = I·L·B·sen(α)',
-                context: 'Conductor rectilíneo de longitud <em>L</em> con corriente <em>I</em> en <span class="vec">B</span> uniforme.'
-            },
-            {
-                topic: 'magnetismo',
-                name: 'Campo de conductor recto (<em>B</em>)',
-                unit: 'Tesla (T) · r en metro (m)',
-                eq: 'B = (μ₀·I) / (2π·r)',
-                context: 'Ley de Biot-Savart / Ampère a distancia <em>r</em> de un conductor recto muy largo.'
-            },
-            {
-                topic: 'induccion',
-                name: 'Flujo magnético (Φ<sub>B</sub>)',
-                unit: 'Weber (Wb)',
-                eq: 'Φ = B·A·cos(θ)',
-                context: 'Superficie plana de área <em>A</em> inmersa en un campo magnético uniforme <span class="vec">B</span>.'
-            },
-            {
-                topic: 'induccion',
-                name: 'FEM inducida (ε)',
-                unit: 'Volt (V)',
-                eq: 'ε = −N·(ΔΦ / Δt)',
-                context: 'Ley de Faraday-Lenz para una bobina de <em>N</em> espiras ante variación de flujo.'
-            }
-        ];
-
-        const physicsConstants = [
-            { symbol: '<em>e</em>', label: 'Carga elemental (<em>e</em>)', value: '1,60 × 10⁻¹⁹', unit: 'C' },
-            { symbol: '<em>k</em>₀', label: 'Constante eléctrica (<em>k</em>₀)', value: '9,0 × 10⁹', unit: 'N·m²/C²' },
-            { symbol: 'ε₀', label: 'Permitividad del vacío (ε₀)', value: '8,85 × 10⁻¹²', unit: 'C²/(N·m²)' },
-            { symbol: 'μ₀', label: 'Permeabilidad (μ₀)', value: '4π × 10⁻⁷', unit: 'T·m/A' },
-            { symbol: '<em>m</em>ₑ', label: 'Masa del electrón (<em>m</em>ₑ)', value: '9,11 × 10⁻³¹', unit: 'kg' },
-            { symbol: '<em>m</em><sub>p</sub>', label: 'Masa del protón (<em>m</em><sub>p</sub>)', value: '1,67 × 10⁻²⁷', unit: 'kg' }
-        ];
-
-        // Respaldo demo local por si se abre sin conexión
-        const officialRosterDB = {
-            '51234567': {
-                ci: '51234567',
-                ciFormatted: '5.123.456-7',
-                name: 'Sofía Rodríguez',
-                group: '3.º 1',
-                initials: 'SR',
-                pin: '1234',
-                personalMsg: '"Excelente análisis gráfico en el laboratorio de Ley de Ohm. Revisá el ejercicio 4 del repartido de Mayo antes del escrito."'
-            },
-            '54321987': {
-                ci: '54321987',
-                ciFormatted: '5.432.198-7',
-                name: 'Lucas Fernández',
-                group: '3.º 1',
-                initials: 'LF',
-                pin: '',
-                personalMsg: '"¡Bienvenido al aula virtual de Física 3.º 1! Aquí vas a poder seguir tus trabajos presenciales, subir tareas y consultar tus notas."'
-            }
-        };
-
-        let pendingAuthStudent = null;
-        let pendingAuthCi = '';
-
-        const studentState = {
-            loggedIn: false,
-            currentStudent: officialRosterDB['51234567'],
-            realtimeDone: false,
-            attendance: [
-                { date: '14/04/2026', type: 'Falta', detail: 'Inasistencia completa (2 horas)' },
-                { date: '08/05/2026', type: 'Llegada tarde', detail: 'Ingreso 15 min después del inicio (media falta)' },
-                { date: '22/05/2026', type: 'Falta justificada', detail: 'Certificado médico presentado' },
-                { date: '02/06/2026', type: 'Falta', detail: 'Inasistencia completa (2 horas)' }
-            ],
-            tasks: [
-                { id: 't1', title: '1.er Escrito: Ley de Coulomb', modality: 'presencial', status: 'done', grade: '9 / 12', feedback: 'Escrito presencial. Buen manejo de notación científica.' },
-                { id: 't2', title: 'Tarea: Cálculo vectorial de Campo Eléctrico', modality: 'virtual', status: 'done', grade: '10 / 12', feedback: 'Entrega virtual. Excelente representación a escala de los vectores.' },
-                { id: 't3', title: 'Informe Lab N.º 1: Ley de Ohm', modality: 'presencial', status: 'done', grade: '11 / 12', feedback: 'Entregado en clase. Muy buena discusión de incertezas experimentales.' },
-                { id: 't4', title: 'Tarea: Fuerza de Lorentz', modality: 'virtual', status: 'pending', grade: 'Pendiente', feedback: 'Entrega virtual: subir foto del cuaderno o PDF antes del viernes.' }
-            ]
-        };
-
-        let currentFilter = 'todos';
-        let currentDataTopic = 'todos';
-        let hideUnitsExamMode = false;
-        let isFullViewport = false;
+        // Selector de tamaño de fuente (A / A+ / A++)
+        let fontScaleLevel = Number(localStorage.getItem('fisica3ems_fontscale') || 0);
+        function applyFontSize() {
+            const html = document.documentElement;
+            html.classList.remove('font-scale-0', 'font-scale-1', 'font-scale-2');
+            html.classList.add(`font-scale-${fontScaleLevel}`);
+            const btn = document.getElementById('font-scale-btn');
+            if (btn) btn.textContent = ['A', 'A+', 'A++'][fontScaleLevel] || 'A';
+        }
+        function cycleFontSize() {
+            fontScaleLevel = (fontScaleLevel + 1) % 3;
+            localStorage.setItem('fisica3ems_fontscale', String(fontScaleLevel));
+            applyFontSize();
+        }
 
         // =========================================================================
-        // 1B. SINCRONIZACIÓN CON GOOGLE SHEETS (PLANILLAS CONTENIDOS FIJOS Y COHORTE)
+        // 3. CARGA REAL DESDE GOOGLE SHEETS (PLANILLA CONTENIDOS FIJOS + COHORTE)
         // =========================================================================
         async function loadPublicDataFromSheets() {
             try {
-                const res = await fetch(`${API_URL}?action=public`);
-                if (!res.ok) return;
+                const res = await fetch(`${API_URL}?action=public&t=${Date.now()}`);
+                if (!res.ok) throw new Error('HTTP error');
                 const data = await res.json();
-                if (!data || data.ok === false) return;
+                if (!data || data.ok === false) throw new Error('Payload error');
 
-                // 1. Curso (agrupa filas visibles de la hoja Curso en acordeones por mes)
+                // 1. Curso
                 const rawCurso = data.curso || data.Curso || [];
-                if (Array.isArray(rawCurso) && rawCurso.length > 0) {
-                    const grouped = {};
-                    const orderKeys = [];
+                const grouped = {};
+                const orderKeys = [];
 
-                    rawCurso.forEach(row => {
-                        const visible = String(row.Visible ?? row.visible ?? 'SÍ').trim().toUpperCase();
-                        if (visible === 'NO' || visible === 'FALSE' || visible === '0') return;
+                rawCurso.forEach((row, idx) => {
+                    const visible = String(row.Visible ?? row.visible ?? 'SÍ').trim().toUpperCase();
+                    if (visible === 'NO' || visible === 'FALSE' || visible === '0') return;
 
-                        const mesRaw = String(row.Mes || row.mes || 'General').trim();
-                        const mesKey = mesRaw.toLowerCase();
-                        const tema = String(row.Tema || row.tema || row.Unidad || '').trim();
-                        const tipoRaw = String(row.Tipo || row.tipo || 'material').trim().toLowerCase();
-                        const tipo = tipoRaw.includes('lab') || tipoRaw.includes('sim')
-                            ? 'laboratorio'
-                            : (tipoRaw.includes('eval') || tipoRaw.includes('escrito') || tipoRaw.includes('tarea'))
-                                ? 'evaluacion'
-                                : 'material';
+                    const mesRaw = String(row.Mes || row.mes || 'General').trim();
+                    const mesKey = mesRaw.toLowerCase();
+                    const tema = String(row.Tema || row.tema || '').trim();
+                    const tipoRaw = String(row.Tipo || row.tipo || 'material').trim().toLowerCase();
+                    const tipo = tipoRaw.includes('lab') || tipoRaw.includes('sim')
+                        ? 'laboratorio'
+                        : (tipoRaw.includes('eval') || tipoRaw.includes('escrito') || tipoRaw.includes('tarea') || tipoRaw.includes('form'))
+                            ? 'evaluacion'
+                            : 'material';
 
-                        const modRaw = String(row.Modalidad || row.modalidad || '').trim().toLowerCase();
-                        const modality = modRaw.includes('pres')
-                            ? 'presencial'
-                            : modRaw.includes('virt')
-                                ? 'virtual'
-                                : '';
+                    const modRaw = String(row.Modalidad || row.modalidad || '').trim().toLowerCase();
+                    const modality = modRaw.includes('pres')
+                        ? 'presencial'
+                        : modRaw.includes('virt')
+                            ? 'virtual'
+                            : '';
 
-                        const title = String(row.Titulo || row.titulo || row.Actividad || 'Recurso').trim();
-                        const meta = String(row.Descripcion || row.descripcion || row.Meta || '').trim();
-                        const url = String(row.URL || row.url || row.Enlace || '').trim();
-                        const dueDate = formatCleanDate(row.Vence || row.vence || row.Fecha || '');
-                        const estadoMesRaw = String(row.Estado_Mes || row.estado_mes || '').trim().toLowerCase();
+                    const title = String(row.Titulo || row.titulo || 'Actividad').trim();
+                    const meta = String(row.Descripcion || row.descripcion || '').trim();
+                    const url = String(row.Enlace || row.URL || row.url || '').trim();
+                    const dueDate = formatCleanDate(row.Vence || row.vence || '');
 
-                        if (!grouped[mesKey]) {
-                            grouped[mesKey] = {
-                                id: mesKey,
-                                month: mesRaw,
-                                topic: tema || mesRaw,
-                                status: estadoMesRaw === 'actual' ? 'actual' : (estadoMesRaw === 'proximo' ? 'proximo' : 'completado'),
-                                open: estadoMesRaw === 'actual',
-                                items: []
-                            };
-                            orderKeys.push(mesKey);
-                        } else if (tema && grouped[mesKey].topic === grouped[mesKey].month) {
-                            grouped[mesKey].topic = tema;
-                        }
+                    if (!grouped[mesKey]) {
+                        grouped[mesKey] = {
+                            id: mesKey,
+                            month: mesRaw,
+                            items: []
+                        };
+                        orderKeys.push(mesKey);
+                    }
 
-                        grouped[mesKey].items.push({
-                            type: tipo,
-                            modality,
-                            title,
-                            meta,
-                            url,
-                            dueDate
-                        });
+                    grouped[mesKey].items.push({
+                        id: String(row.ID || row.id || `act_${idx + 1}`),
+                        tema,
+                        type: tipo,
+                        modality,
+                        title,
+                        meta,
+                        url,
+                        dueDate
                     });
+                });
 
-                    const builtMonths = orderKeys.map(k => grouped[k]);
-                    if (builtMonths.length > 0) {
-                        if (!builtMonths.some(m => m.open)) {
-                            builtMonths[builtMonths.length - 1].open = true;
-                            builtMonths[builtMonths.length - 1].status = 'actual';
-                        }
-                        courseMonths = builtMonths;
-                        renderMonths();
-                    }
+                courseMonths = orderKeys.map(k => grouped[k]);
+                if (courseMonths.length > 0 && !courseMonths.some(m => m.id === selectedMonthId)) {
+                    selectedMonthId = courseMonths[courseMonths.length - 1].id;
                 }
+                renderCourse();
+                populateUploadActivities();
 
-                // 2. Datos / SI + Modo Escrito (celda I1)
-                if (typeof data.ocultarUnidades !== 'undefined' || typeof data.modoEscrito !== 'undefined') {
-                    const flag = String(data.ocultarUnidades ?? data.modoEscrito ?? '').trim().toUpperCase();
-                    const shouldHide = flag === 'SÍ' || flag === 'SI' || flag === 'TRUE' || flag === '1';
-                    if (shouldHide !== hideUnitsExamMode) {
-                        hideUnitsExamMode = shouldHide;
-                        syncUnitsModeUI();
-                    }
-                }
+                // 2. Modo Escrito (celda I1 de Datos_SI)
+                const flag = String(data.ocultarUnidades ?? data.modoEscrito ?? 'NO').trim().toUpperCase();
+                hideUnitsExamMode = (flag === 'SÍ' || flag === 'SI' || flag === 'TRUE' || flag === '1');
+                syncExamModeUI();
 
+                // 3. Datos_SI
                 const rawDatos = data.datosSI || data.datos_si || data.Datos_SI || [];
-                if (Array.isArray(rawDatos) && rawDatos.length > 0) {
-                    const mappedDatos = rawDatos.map(r => {
-                        const ejeRaw = String(r.Eje || r.Tema || r.topic || 'todos').trim().toLowerCase();
+                physicsDataItems = rawDatos
+                    .filter(r => {
+                        const vis = String(r.Visible ?? r.visible ?? 'SÍ').trim().toUpperCase();
+                        return vis !== 'NO' && vis !== 'FALSE';
+                    })
+                    .map(r => {
+                        const ejeRaw = String(r.Eje || r.Tema || 'todos').trim().toLowerCase();
                         let topic = 'todos';
                         if (ejeRaw.includes('electrost')) topic = 'electrostatica';
                         else if (ejeRaw.includes('circu') || ejeRaw.includes('ohm')) topic = 'circuitos';
@@ -907,426 +731,220 @@
 
                         return {
                             topic,
-                            name: String(r.Magnitud || r.Nombre || r.name || '').trim(),
-                            unit: String(r.Unidad_SI || r.Unidad || r.unit || '').trim(),
-                            eq: String(r.Ecuacion || r.Modelo || r.eq || '').trim(),
-                            context: String(r.Validez || r.Contexto_Validez || r.Contexto || r.context || '').trim()
+                            name: String(r.Magnitud || r.Nombre || '').trim(),
+                            unit: String(r.Unidad || r.Unidad_SI || '').trim(),
+                            eq: String(r.Ecuacion || r.Modelo || '').trim(),
+                            context: String(r.Contexto_Validez || r.Validez || '').trim()
                         };
-                    }).filter(x => x.name && x.eq);
+                    })
+                    .filter(x => x.name && x.eq);
+                renderPhysicsData();
 
-                    if (mappedDatos.length > 0) {
-                        physicsDataItems = mappedDatos;
-                        renderPhysicsData();
-                    }
-                }
-
-                // 3. Avisos
+                // 4. Avisos
                 const rawAvisos = data.avisos || data.Avisos || [];
-                if (Array.isArray(rawAvisos) && rawAvisos.length > 0) {
-                    const mappedAvisos = rawAvisos
-                        .filter(a => {
-                            const vis = String(a.Visible ?? a.visible ?? 'SÍ').trim().toUpperCase();
-                            return vis !== 'NO' && vis !== 'FALSE';
-                        })
-                        .map((a, idx) => ({
-                            badge: String(a.Etiqueta || a.Titulo || a.Categoria || (idx === 0 ? 'Aviso vigente' : 'Recordatorio')).trim(),
-                            date: formatCleanDate(a.Fecha || a.fecha || 'Vigente'),
-                            text: String(a.Mensaje || a.Texto || a.Aviso || '').trim(),
-                            highlight: idx === 0
-                        }))
-                        .filter(a => a.text);
+                announcementsList = rawAvisos
+                    .filter(a => {
+                        const vis = String(a.Visible ?? a.visible ?? 'SÍ').trim().toUpperCase();
+                        return vis !== 'NO' && vis !== 'FALSE';
+                    })
+                    .map((a, idx) => ({
+                        badge: String(a.Etiqueta || a.Titulo || 'Aviso').trim(),
+                        date: formatCleanDate(a.Fecha || ''),
+                        text: String(a.Mensaje || a.Texto || '').trim(),
+                        highlight: idx === 0
+                    }))
+                    .filter(a => a.text);
 
-                    if (mappedAvisos.length > 0) {
-                        announcementsList = mappedAvisos;
-                        const badge = document.getElementById('announcement-badge');
-                        if (badge) badge.classList.remove('hidden');
-                    }
-                }
+                const annBadge = document.getElementById('announcement-badge');
+                if (annBadge) annBadge.classList.toggle('hidden', announcementsList.length === 0);
 
-                // 4. Foro
+                // 5. Foro
                 const rawForo = data.foro || data.Foro || [];
-                if (Array.isArray(rawForo) && rawForo.length > 0) {
-                    const mappedForo = rawForo
-                        .filter(f => {
-                            const vis = String(f.Visible ?? f.visible ?? 'SÍ').trim().toUpperCase();
-                            return vis !== 'NO' && vis !== 'FALSE';
-                        })
-                        .map(f => ({
-                            author: `${f.Autor || 'Estudiante'} (${f.Grupo || '3.º 1'})`,
-                            topic: f.Tema || 'Consultas del curso',
-                            time: formatCleanDate(f.Fecha || ''),
-                            text: f.Consulta || '',
-                            reply: f.Respuesta_Docente || null
-                        }))
-                        .filter(f => f.text);
+                forumPosts = rawForo
+                    .filter(f => {
+                        const vis = String(f.Visible ?? f.visible ?? 'SÍ').trim().toUpperCase();
+                        return vis !== 'NO' && vis !== 'FALSE';
+                    })
+                    .map(f => ({
+                        author: `${f.Autor || 'Estudiante'} (${f.Grupo || '3.º 1'})`,
+                        topic: f.Tema || 'Consulta',
+                        time: formatCleanDate(f.Fecha || ''),
+                        text: f.Consulta || '',
+                        reply: f.Respuesta_Docente || null
+                    }))
+                    .filter(f => f.text);
+                renderForum();
 
-                    if (mappedForo.length > 0) {
-                        forumPosts = mappedForo;
-                        renderForum();
-                    }
-                }
             } catch (err) {
-                // Mantiene datos locales de respaldo si no hay conexión
+                const container = document.getElementById('course-cards-container');
+                if (container && courseMonths.length === 0) {
+                    container.innerHTML = `
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-800 space-y-2">
+                            <p class="font-bold">No se pudo conectar con Google Sheets en este momento.</p>
+                            <button onclick="loadPublicDataFromSheets()" class="min-h-[44px] px-4 rounded-xl bg-rose-600 text-white font-bold">Reintentar</button>
+                        </div>
+                    `;
+                }
             }
         }
 
-        function mapBackendStudentData(rawPayload, fallbackCi) {
-            const st = rawPayload.student || rawPayload.estudiante || rawPayload;
-            const ciClean = String(st.CI || st.ci || fallbackCi || '').replace(/\D/g, '');
-            const fullName = String(st.Nombre || st.nombre || st.name || 'Estudiante').trim();
-            const group = String(st.Grupo || st.grupo || st.group || '3.º 1').trim();
-            const parts = fullName.split(/\s+/).filter(Boolean);
-            const initials = parts.length >= 2
-                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-                : fullName.slice(0, 2).toUpperCase();
-
-            const ciFormatted = ciClean.length === 8
-                ? `${ciClean[0]}.${ciClean.slice(1, 4)}.${ciClean.slice(4, 7)}-${ciClean[7]}`
-                : ciClean;
-
-            const studentObj = {
-                ci: ciClean,
-                ciFormatted,
-                name: fullName,
-                group,
-                initials,
-                pin: String(st.PIN || st.pin || '').trim(),
-                personalMsg: st.Mensaje_Docente || st.personalMsg || '"¡Bienvenido a tu espacio en el Aula Virtual de Física!"',
-                companeros: rawPayload.companeros || st.companeros || []
-            };
-
-            const rawAtt = rawPayload.asistencia || rawPayload.attendance || [];
-            if (Array.isArray(rawAtt) && rawAtt.length > 0) {
-                studentState.attendance = rawAtt.map(a => ({
-                    date: formatCleanDate(a.fecha || a.Fecha || ''),
-                    type: a.tipo || a.Tipo || a.estado || 'Registro',
-                    detail: a.detalle || a.Detalle || ''
-                }));
-            }
-
-            const rawTasks = rawPayload.notas || rawPayload.entregas || rawPayload.tasks || [];
-            if (Array.isArray(rawTasks) && rawTasks.length > 0) {
-                studentState.tasks = rawTasks.map((t, i) => {
-                    const estadoRaw = String(t.Estado || t.estado || '').trim().toLowerCase();
-                    const notaRaw = String(t.Nota || t.nota || '').trim();
-                    const status = (notaRaw && notaRaw !== '-' && !estadoRaw.includes('pend'))
-                        ? 'done'
-                        : estadoRaw.includes('revis') || estadoRaw.includes('entreg')
-                            ? 'review'
-                            : 'pending';
-                    const modRaw = String(t.Modalidad || t.modalidad || 'virtual').toLowerCase();
-                    return {
-                        id: t.ID_Actividad || t.id || `act_${i}`,
-                        title: t.Titulo_Actividad || t.titulo || 'Actividad',
-                        modality: modRaw.includes('pres') ? 'presencial' : 'virtual',
-                        status,
-                        grade: notaRaw || (status === 'review' ? 'En revisión' : 'Pendiente'),
-                        feedback: t.Devolucion || t.devolucion || 'Registrado en planilla del curso.'
-                    };
-                });
-            }
-
-            return studentObj;
+        // =========================================================================
+        // 4. RENDERIZADO DE CURSO (PÍLDORAS DE MES + TARJETAS TÁCTILES)
+        // =========================================================================
+        function selectMonth(monthId) {
+            selectedMonthId = monthId;
+            renderCourse();
         }
 
-        // =========================================================================
-        // 2. CONTROL DE VISTA (MÓVIL VS ESCRITORIO) Y NAVEGACIÓN INFERIOR
-        // =========================================================================
-        function toggleViewportMode() {
-            const wrapper = document.getElementById('app-wrapper');
-            const icon = document.getElementById('view-icon');
-            const label = document.getElementById('view-label');
-            isFullViewport = !isFullViewport;
-
-            if (isFullViewport) {
-                wrapper.classList.remove('phone-frame');
-                wrapper.classList.add('full-frame');
-                icon.textContent = '📱';
-                label.textContent = 'Vista Móvil';
-            } else {
-                wrapper.classList.remove('full-frame');
-                wrapper.classList.add('phone-frame');
-                icon.textContent = '🖥️';
-                label.textContent = 'Expandir';
-            }
-        }
-
-        function switchTab(tabName) {
-            const tabs = ['curso', 'foro', 'formulas', 'estado'];
-            tabs.forEach(t => {
-                const section = document.getElementById(`tab-${t}`);
-                if (section) section.classList.toggle('hidden', t !== tabName);
-            });
-
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const active = btn.dataset.tab === tabName;
-                btn.classList.toggle('text-brand-600', active);
-                btn.classList.toggle('bg-brand-50', active);
-                btn.classList.toggle('font-bold', active);
-                btn.classList.toggle('text-slate-500', !active);
-                btn.classList.toggle('font-medium', !active);
-            });
-
-            document.getElementById('main-scroll').scrollTop = 0;
-        }
-
-        // =========================================================================
-        // 3. RENDERIZADO DE MESES Y FILTROS
-        // =========================================================================
         function setCourseFilter(filter) {
             currentFilter = filter;
             document.querySelectorAll('.filter-chip').forEach(btn => {
-                const isSelected = btn.dataset.filter === filter;
-                btn.className = isSelected
-                    ? 'filter-chip active shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition'
-                    : 'filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+                const active = btn.dataset.filter === filter;
+                btn.className = active
+                    ? 'filter-chip min-h-[44px] shrink-0 px-3.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition'
+                    : 'filter-chip min-h-[44px] shrink-0 px-3.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
             });
-            renderMonths();
+            renderCourse();
         }
 
-        function toggleMonthAccordion(monthId) {
-            const target = courseMonths.find(m => m.id === monthId);
-            if (target) {
-                target.open = !target.open;
-                renderMonths();
+        function renderCourse() {
+            const pillsBar = document.getElementById('month-pills-bar');
+            const cardsContainer = document.getElementById('course-cards-container');
+            if (!pillsBar || !cardsContainer) return;
+
+            if (courseMonths.length === 0) {
+                pillsBar.innerHTML = '';
+                cardsContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-xs text-slate-500">
+                        Aún no hay contenidos visibles publicados en la planilla.
+                    </div>
+                `;
+                return;
             }
-        }
 
-        function renderMonths() {
-            const container = document.getElementById('months-container');
-            if (!container) return;
+            pillsBar.innerHTML = courseMonths.map(m => {
+                const active = m.id === selectedMonthId;
+                return `
+                    <button onclick="selectMonth('${m.id}')"
+                        class="min-h-[44px] shrink-0 px-4 rounded-2xl text-xs font-extrabold transition ${active ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">
+                        ${m.month}
+                    </button>
+                `;
+            }).join('');
 
-            container.innerHTML = courseMonths.map(m => {
-                const filteredItems = currentFilter === 'todos'
-                    ? m.items
-                    : m.items.filter(item => item.type === currentFilter);
+            const activeMonth = courseMonths.find(m => m.id === selectedMonthId) || courseMonths[0];
+            const items = currentFilter === 'todos'
+                ? activeMonth.items
+                : activeMonth.items.filter(it => it.type === currentFilter);
 
-                if (filteredItems.length === 0 && currentFilter !== 'todos') return '';
+            if (items.length === 0) {
+                cardsContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 text-center text-xs text-slate-500">
+                        No hay actividades de esta categoría en <strong>${activeMonth.month}</strong>.
+                    </div>
+                `;
+                return;
+            }
 
-                const statusBadge = m.status === 'actual'
-                    ? '<span class="text-[10px] font-extrabold uppercase tracking-wider bg-brand-600 text-white px-2 py-0.5 rounded-full">Actual</span>'
-                    : m.status === 'completado'
-                        ? '<span class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Trabajado</span>'
-                        : '<span class="text-[10px] font-semibold bg-slate-100 text-slate-400 px-2 py-0.5 rounded-full">Próximo</span>';
+            cardsContainer.innerHTML = items.map(item => {
+                const typeStyle = {
+                    material: {
+                        border: 'border-l-4 border-blue-500',
+                        badge: 'bg-blue-50 text-blue-700',
+                        icon: '📄',
+                        label: 'Material'
+                    },
+                    laboratorio: {
+                        border: 'border-l-4 border-emerald-500',
+                        badge: 'bg-emerald-50 text-emerald-700',
+                        icon: '🔬',
+                        label: 'Lab / Simulador'
+                    },
+                    evaluacion: {
+                        border: 'border-l-4 border-amber-500',
+                        badge: 'bg-amber-50 text-amber-800',
+                        icon: '📝',
+                        label: 'Evaluación'
+                    }
+                }[item.type];
 
-                const itemsHtml = filteredItems.map((item, idx) => {
-                    const styles = {
-                        material: {
-                            row: 'bg-blue-50/75 hover:bg-blue-100/80 border-l-4 border-blue-500 text-slate-800',
-                            icon: '📄',
-                            arrow: 'text-blue-600'
-                        },
-                        laboratorio: {
-                            row: 'bg-emerald-50/75 hover:bg-emerald-100/80 border-l-4 border-emerald-500 text-slate-800',
-                            icon: '🔬',
-                            arrow: 'text-emerald-600'
-                        },
-                        evaluacion: {
-                            row: 'bg-amber-50/80 hover:bg-amber-100/80 border-l-4 border-amber-500 text-slate-800',
-                            icon: '📝',
-                            arrow: 'text-amber-700'
-                        }
-                    }[item.type];
-
-                    const modalityBadge = item.modality === 'presencial'
-                        ? `<span title="Actividad o entrega presencial en clase" class="shrink-0 text-[10px] font-bold bg-slate-200/80 text-slate-700 px-1.5 py-0.5 rounded-md">🏫 Presencial</span>`
-                        : item.modality === 'virtual'
-                            ? `<span title="Entrega virtual desde el celular" class="shrink-0 text-[10px] font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md">📲 Virtual</span>`
-                            : '';
-
-                    const dueBadge = item.dueDate
-                        ? `<span class="shrink-0 text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded-md">⏰ ${item.dueDate}</span>`
+                const modBadge = item.modality === 'presencial'
+                    ? `<span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">🏫 Presencial</span>`
+                    : item.modality === 'virtual'
+                        ? `<span class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md">📲 Virtual</span>`
                         : '';
 
-                    return `
-                        <button onclick="openItemDetail('${m.id}', ${idx})"
-                            class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl ${styles.row} transition active:scale-[0.99]">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="text-sm shrink-0">${styles.icon}</span>
-                                <span class="text-xs font-bold truncate">${item.title}</span>
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${modalityBadge}
-                                ${dueBadge}
-                                <span class="text-xs font-extrabold ${styles.arrow} pl-0.5">›</span>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
+                const dueBadge = item.dueDate
+                    ? `<span class="text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md">⏰ ${item.dueDate}</span>`
+                    : '';
+
+                const finalUrl = buildResourceUrl(item.url, item.title);
 
                 return `
-                    <div class="bg-white rounded-2xl border ${m.status === 'actual' ? 'border-brand-300 ring-2 ring-brand-500/10' : 'border-slate-200'} shadow-xs overflow-hidden">
-                        <button onclick="toggleMonthAccordion('${m.id}')"
-                            class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50/80 transition">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600">${m.month}</span>
-                                    ${statusBadge}
-                                </div>
-                                <h3 class="text-sm font-extrabold text-slate-900 mt-0.5 truncate">${m.topic}</h3>
-                            </div>
-                            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-bold shrink-0">
-                                ${m.open ? '▲' : '▼'}
+                    <article class="bg-white rounded-2xl p-4 border border-slate-200 ${typeStyle.border} shadow-xs space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${typeStyle.badge}">
+                                ${typeStyle.icon} ${typeStyle.label}
                             </span>
-                        </button>
-                        ${m.open ? `<div class="px-3 pb-3 pt-1.5 space-y-1.5 border-t border-slate-100">${itemsHtml}</div>` : ''}
-                    </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${modBadge}
+                                ${dueBadge}
+                            </div>
+                        </div>
+
+                        <div>
+                            ${item.tema ? `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${item.tema}</p>` : ''}
+                            <h3 class="text-sm font-extrabold text-slate-900 mt-0.5">${item.title}</h3>
+                            ${item.meta ? `<p class="text-xs text-slate-600 leading-relaxed mt-1">${item.meta}</p>` : ''}
+                        </div>
+
+                        ${finalUrl ? `
+                            <a href="${finalUrl}" target="_blank" rel="noopener"
+                                class="w-full min-h-[48px] rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-xs transition">
+                                <span>Abrir recurso</span>
+                                <span>↗</span>
+                            </a>
+                        ` : ''}
+                    </article>
                 `;
             }).join('');
         }
 
-        // Vista detallada al tocar un renglón fino dentro de un mes
-        function openItemDetail(monthId, itemIdx) {
-            const monthObj = courseMonths.find(m => m.id === monthId);
-            if (!monthObj) return;
-
-            const filteredItems = currentFilter === 'todos'
-                ? monthObj.items
-                : monthObj.items.filter(item => item.type === currentFilter);
-            const item = filteredItems[itemIdx];
-            if (!item) return;
-
-            if (item.type === 'laboratorio' && item.url) {
-                openSimulatorModal(item.title, item.url, item.meta);
-                return;
-            }
-
-            if (item.type === 'evaluacion' || item.modality) {
-                const isPresencial = item.modality === 'presencial';
-                const targetUrl = item.url ? buildResourceUrl(item.url, item.title) : '';
-                const box = document.getElementById('modal-box');
-                box.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold uppercase ${item.type === 'laboratorio' ? 'text-emerald-600' : 'text-amber-600'}">
-                            ${item.type === 'laboratorio' ? '🔬 Trabajo de Laboratorio' : '📝 Actividad / Evaluación'}
-                        </span>
-                        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-                    </div>
-                    <div class="space-y-2">
-                        <h3 class="text-base font-extrabold text-slate-900">${item.title}</h3>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${isPresencial
-                                ? `<span class="inline-block text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1 rounded-lg">🏫 Modalidad Presencial (Sin entrega digital)</span>`
-                                : `<span class="inline-block text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg">📲 Entrega Virtual por Aula</span>`
-                            }
-                            ${item.dueDate ? `<span class="inline-block text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg">⏰ ${item.dueDate}</span>` : ''}
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed pt-1">${item.meta || 'Actividad planificada del curso.'}</p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        ${targetUrl
-                            ? `<a href="${targetUrl}" target="_blank" rel="noopener" onclick="closeModal()" class="py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold text-center">🚀 Abrir Formulario</a>`
-                            : `<button onclick="closeModal(); showToast('📄 Abriendo propuesta / corrección de respaldo...')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">📄 Ver Propuesta</button>`
-                        }
-                        <button onclick="closeModal(); switchTab('estado')" class="py-3 rounded-xl ${isPresencial ? 'bg-slate-900 hover:bg-slate-800' : 'bg-amber-500 hover:bg-amber-600'} text-white text-xs font-bold">
-                            ${isPresencial ? 'Ver mi Nota →' : 'Subir Entrega →'}
-                        </button>
-                    </div>
-                `;
-                document.getElementById('modal-backdrop').classList.remove('hidden');
-                return;
-            }
-
-            openMaterialPreview(item.title, item.meta, item.url);
-        }
-
         // =========================================================================
-        // 4. FORO MODERADO
-        // =========================================================================
-        function renderForum() {
-            const list = document.getElementById('forum-list');
-            if (!list) return;
-            list.innerHTML = forumPosts.map(p => `
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-900">${p.author}</span>
-                        <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${p.topic} · ${p.time}</span>
-                    </div>
-                    <p class="text-xs text-slate-700 leading-relaxed">${p.text}</p>
-                    ${p.reply ? `
-                        <div class="bg-brand-50/80 border-l-3 border-brand-600 rounded-xl p-2.5 text-xs">
-                            <span class="font-extrabold text-brand-800 block mb-0.5">👨‍🏫 Respuesta del Docente:</span>
-                            <span class="text-slate-700">${p.reply}</span>
-                        </div>
-                    ` : ''}
-                </div>
-            `).join('');
-        }
-
-        async function addForumPost() {
-            const input = document.getElementById('forum-input');
-            const topic = document.getElementById('forum-topic-select').value;
-            const text = input.value.trim();
-            if (!text) {
-                showToast('✍️ Escribí una consulta antes de publicar');
-                return;
-            }
-            const st = studentState.loggedIn && studentState.currentStudent ? studentState.currentStudent : null;
-            const authorPlain = st ? st.name : 'Estudiante';
-            const groupPlain = st ? (st.group || '3.º 1') : '3.º 1';
-
-            forumPosts.unshift({
-                author: `${authorPlain} (${groupPlain})`,
-                topic,
-                time: 'Recién',
-                text,
-                reply: null
-            });
-            input.value = '';
-            renderForum();
-            showToast('💬 Consulta enviada a la planilla del foro');
-
-            try {
-                await fetch(API_URL, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        action: 'enviar_foro',
-                        autor: authorPlain,
-                        grupo: groupPlain,
-                        tema: topic,
-                        consulta: text
-                    })
-                });
-            } catch (e) {}
-        }
-
-        // =========================================================================
-        // 5. DATOS, ECUACIONES POR TEMA, MODO ESCRITO (SOLO SÍMBOLOS) Y CONVERSOR SI
+        // 5. DATOS / SI (MODO ESCRITO: OCULTA TÍTULOS, CONTEXTO Y UNIDADES SI)
         // =========================================================================
         function setDataTopicFilter(topic) {
             currentDataTopic = topic;
             document.querySelectorAll('.data-topic-chip').forEach(btn => {
                 const selected = btn.dataset.datatopic === topic;
                 btn.className = selected
-                    ? 'data-topic-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-brand-600 text-white transition'
-                    : 'data-topic-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                    ? 'data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-bold bg-brand-600 text-white transition'
+                    : 'data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
             });
             renderPhysicsData();
         }
 
-        function syncUnitsModeUI() {
-            const btn = document.getElementById('toggle-units-btn');
+        function syncExamModeUI() {
             const banner = document.getElementById('exam-units-banner');
+            const badge = document.getElementById('datos-si-badge');
             const converter = document.getElementById('si-converter-card');
 
             if (hideUnitsExamMode) {
-                btn.textContent = '🔒 Desactivar';
-                btn.className = 'shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 transition';
-                banner.classList.remove('hidden');
-                converter.classList.add('hidden');
+                if (banner) banner.classList.remove('hidden');
+                if (badge) {
+                    badge.textContent = 'Modo Escrito';
+                    badge.className = 'text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full';
+                }
+                if (converter) converter.classList.add('hidden');
             } else {
-                btn.textContent = '🔓 Activar';
-                btn.className = 'shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 border border-white/20 text-white transition';
-                banner.classList.add('hidden');
-                converter.classList.remove('hidden');
+                if (banner) banner.classList.add('hidden');
+                if (badge) {
+                    badge.textContent = 'Contexto físico';
+                    badge.className = 'text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full';
+                }
+                if (converter) converter.classList.remove('hidden');
             }
             renderPhysicsData();
-        }
-
-        function toggleExamUnitsMode() {
-            hideUnitsExamMode = !hideUnitsExamMode;
-            syncUnitsModeUI();
-            showToast(hideUnitsExamMode ? '🔒 Modo Escrito: solo símbolos y ecuaciones' : '🔓 Títulos y unidades SI visibles nuevamente');
         }
 
         function renderPhysicsData() {
@@ -1338,26 +956,30 @@
                 ? physicsDataItems
                 : physicsDataItems.filter(item => item.topic === currentDataTopic);
 
-            eqContainer.innerHTML = filtered.map((item, idx) => `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="font-bold text-slate-900">
-                            ${hideUnitsExamMode
-                                ? `<span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md">Expresión ${idx + 1}</span>`
-                                : `${item.name} <span class="text-slate-500 font-semibold"> · ${item.unit}</span>`
-                            }
-                        </p>
-                        <span class="font-mono font-bold text-brand-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">${item.eq}</span>
+            if (filtered.length === 0) {
+                eqContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay ecuaciones cargadas para este eje.</p>`;
+            } else {
+                eqContainer.innerHTML = filtered.map((item, idx) => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="font-bold text-slate-900">
+                                ${hideUnitsExamMode
+                                    ? `<span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg">Expresión ${idx + 1}</span>`
+                                    : `${item.name} <span class="text-slate-500 font-semibold"> · ${item.unit}</span>`
+                                }
+                            </p>
+                            <span class="font-mono text-sm font-bold text-brand-700 bg-white px-3 py-1 rounded-lg border border-slate-200 shrink-0">${item.eq}</span>
+                        </div>
+                        ${hideUnitsExamMode ? '' : `<p class="text-xs text-slate-600 leading-relaxed">${item.context}</p>`}
                     </div>
-                    ${hideUnitsExamMode ? '' : `<p class="text-[11px] text-slate-500">${item.context}</p>`}
-                </div>
-            `).join('');
+                `).join('');
+            }
 
             constContainer.innerHTML = physicsConstants.map(c => `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <span class="text-slate-500 block font-semibold">${hideUnitsExamMode ? c.symbol : c.label}</span>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-slate-600 block font-semibold">${hideUnitsExamMode ? c.symbol : c.label}</span>
                     <span class="font-mono font-bold text-slate-900">
-                        ${c.value} ${hideUnitsExamMode ? '<span class="text-amber-700 text-[10px]">[SI]</span>' : c.unit}
+                        ${c.value} ${hideUnitsExamMode ? '<span class="text-amber-800 text-[11px]">[SI]</span>' : c.unit}
                     </span>
                 </div>
             `).join('');
@@ -1376,17 +998,125 @@
         }
 
         // =========================================================================
-        // 6. ACCESO ESTUDIANTIL CON LISTA OFICIAL Y ACTIVACIÓN DE PRIMER INGRESO
+        // 6. FORO MODERADO
+        // =========================================================================
+        function renderForum() {
+            const list = document.getElementById('forum-list');
+            if (!list) return;
+            if (forumPosts.length === 0) {
+                list.innerHTML = `<div class="bg-white rounded-2xl p-5 border border-slate-200 text-center text-xs text-slate-500">Aún no hay consultas publicadas.</div>`;
+                return;
+            }
+            list.innerHTML = forumPosts.map(p => `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-900">${p.author}</span>
+                        <span class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${p.topic}${p.time ? ` · ${p.time}` : ''}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed">${p.text}</p>
+                    ${p.reply ? `
+                        <div class="bg-brand-50 border-l-4 border-brand-600 rounded-xl p-3 text-xs">
+                            <span class="font-extrabold text-brand-800 block mb-0.5">👨‍🏫 Respuesta del Docente:</span>
+                            <span class="text-slate-800">${p.reply}</span>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function addForumPost() {
+            const input = document.getElementById('forum-input');
+            const topicInput = document.getElementById('forum-topic-input');
+            const text = input.value.trim();
+            const topic = topicInput.value.trim() || 'Consulta general';
+
+            if (!text) {
+                showToast('✍️ Escribí una consulta antes de publicar');
+                return;
+            }
+
+            const btn = document.getElementById('btn-send-forum');
+            if (btn) { btn.disabled = true; btn.textContent = 'Publicando...'; }
+
+            const st = sessionState.loggedIn && sessionState.user ? sessionState.user : null;
+            const authorPlain = st ? st.name : 'Estudiante';
+            const groupPlain = st ? (st.group || '3.º 1') : '3.º 1';
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'enviar_foro',
+                        autor: authorPlain,
+                        grupo: groupPlain,
+                        tema: topic,
+                        consulta: text
+                    })
+                });
+                forumPosts.unshift({
+                    author: `${authorPlain} (${groupPlain})`,
+                    topic,
+                    time: 'Recién',
+                    text,
+                    reply: null
+                });
+                input.value = '';
+                renderForum();
+                showToast('💬 Consulta enviada correctamente');
+            } catch (e) {
+                showToast('❌ No se pudo enviar la consulta');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Publicar consulta en el foro'; }
+            }
+        }
+
+        // =========================================================================
+        // 7. ACCESO ESTUDIANTIL Y DOCENTE + ACTIVACIÓN CON PIN Y SELFIE
         // =========================================================================
         function resetAuthStep() {
-            pendingAuthStudent = null;
-            pendingAuthCi = '';
+            pendingAuthUser = null;
+            selfieBase64Data = '';
             document.getElementById('auth-step-ci').classList.remove('hidden');
             document.getElementById('auth-step-pin').classList.add('hidden');
             document.getElementById('auth-step-activate').classList.add('hidden');
             document.getElementById('auth-header-icon').textContent = '🔐';
             document.getElementById('auth-header-title').textContent = 'Acceso Estudiantil';
-            document.getElementById('auth-header-desc').textContent = 'Ingresá tu documento (cargado desde la lista oficial del liceo). Si es tu primer ingreso, podrás crear tu propio PIN de 4 dígitos.';
+            document.getElementById('auth-header-desc').textContent = 'Ingresá tu Cédula de Identidad sin puntos ni guiones. Si es tu primer ingreso, activarás tu cuenta con tu PIN de 4 dígitos y una foto selfie.';
+        }
+
+        function mapBackendPayload(data, fallbackCi) {
+            const st = data.student || data.estudiante || data.docente || data;
+            const ciClean = String(st.CI || st.ci || fallbackCi || '').replace(/\D/g, '');
+            const fullName = String(st.Nombre || st.nombre || st.name || 'Usuario').trim();
+            const group = String(st.Grupo || st.grupo || st.group || '3.º 1').trim();
+            const isTeacher = Boolean(data.isDocente || data.esDocente || String(st.Rol || st.rol || '').toLowerCase().includes('docente'));
+            const parts = fullName.split(/\s+/).filter(Boolean);
+            const initials = parts.length >= 2
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : fullName.slice(0, 2).toUpperCase();
+
+            const ciFormatted = ciClean.length === 8
+                ? `${ciClean[0]}.${ciClean.slice(1, 4)}.${ciClean.slice(4, 7)}-${ciClean[7]}`
+                : ciClean;
+
+            return {
+                isTeacher,
+                user: {
+                    ci: ciClean,
+                    ciFormatted,
+                    name: fullName,
+                    group,
+                    initials,
+                    pin: String(st.PIN || st.pin || '').trim(),
+                    fotoUrl: String(st.Foto_URL || st.fotoUrl || '').trim(),
+                    personalMsg: st.Mensaje_Docente || st.personalMsg || '¡Bienvenido al Aula Virtual de Física!',
+                    progresoPct: Number(st.Progreso_Pct ?? 0),
+                    companeros: data.companeros || st.companeros || []
+                },
+                attendance: Array.isArray(data.asistencia) ? data.asistencia : [],
+                tasks: Array.isArray(data.notas) ? data.notas : [],
+                rosterList: Array.isArray(data.estudiantes) ? data.estudiantes : []
+            };
         }
 
         async function checkStudentCI() {
@@ -1399,62 +1129,59 @@
             const btn = document.getElementById('btn-check-ci');
             if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
 
-            let record = null;
-            let needsActivation = false;
-
             try {
                 const res = await fetch(API_URL, {
                     method: 'POST',
                     body: JSON.stringify({ action: 'login', ci: rawCi })
                 });
                 const data = await res.json();
-                if (data && data.ok) {
-                    record = mapBackendStudentData(data, rawCi);
-                    needsActivation = Boolean(data.primerIngreso || data.needsActivation || !record.pin);
-                } else if (officialRosterDB[rawCi]) {
-                    record = officialRosterDB[rawCi];
-                    needsActivation = !(record.pin && record.pin.length === 4);
-                } else {
-                    showToast(data?.error || '❌ Documento no habilitado en la lista oficial');
-                    if (btn) { btn.disabled = false; btn.textContent = 'Continuar →'; }
+
+                if (!data || !data.ok) {
+                    showToast(data?.error || '❌ Documento no registrado en la lista oficial');
                     return;
+                }
+
+                const mapped = mapBackendPayload(data, rawCi);
+                pendingAuthUser = mapped;
+                const needsActivation = !mapped.isTeacher && Boolean(data.primerIngreso || data.needsActivation || !mapped.user.pin);
+
+                document.getElementById('auth-step-ci').classList.add('hidden');
+
+                if (!needsActivation) {
+                    const roleBadge = document.getElementById('found-role-badge');
+                    if (mapped.isTeacher) {
+                        roleBadge.textContent = '👨‍🏫 Acceso Docente';
+                        roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full';
+                    } else {
+                        roleBadge.textContent = '✓ En lista oficial';
+                        roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full';
+                    }
+                    document.getElementById('found-student-name').textContent = mapped.user.name;
+                    document.getElementById('found-student-ci').textContent = `CI: ${mapped.user.ciFormatted}${mapped.isTeacher ? '' : ` · Grupo ${mapped.user.group}`}`;
+                    document.getElementById('auth-step-pin').classList.remove('hidden');
+                    document.getElementById('login-pin').value = '';
+                    document.getElementById('login-pin').focus();
+                } else {
+                    document.getElementById('auth-header-icon').textContent = '✨';
+                    document.getElementById('auth-header-title').textContent = 'Activación de Cuenta';
+                    document.getElementById('auth-header-desc').textContent = 'Creá tu PIN y sacate tu selfie para completar el registro.';
+                    document.getElementById('activate-student-name').textContent = mapped.user.name;
+                    document.getElementById('new-pin-1').value = '';
+                    document.getElementById('new-pin-2').value = '';
+                    selfieBase64Data = '';
+                    document.getElementById('selfie-preview').classList.add('hidden');
+                    document.getElementById('selfie-btn-label').textContent = 'Tomar selfie con cámara frontal (obligatorio)';
+                    document.getElementById('auth-step-activate').classList.remove('hidden');
                 }
             } catch (e) {
-                record = officialRosterDB[rawCi];
-                if (!record) {
-                    showToast('❌ Documento no habilitado en la lista oficial');
-                    if (btn) { btn.disabled = false; btn.textContent = 'Continuar →'; }
-                    return;
-                }
-                needsActivation = !(record.pin && record.pin.length === 4);
-            }
-
-            if (btn) { btn.disabled = false; btn.textContent = 'Continuar →'; }
-
-            pendingAuthStudent = record;
-            pendingAuthCi = rawCi;
-            document.getElementById('auth-step-ci').classList.add('hidden');
-
-            if (!needsActivation && record.pin && record.pin.length === 4) {
-                document.getElementById('found-student-name').textContent = record.name;
-                document.getElementById('found-student-ci').textContent = `CI: ${record.ciFormatted} · Grupo ${record.group || '3.º 1'}`;
-                document.getElementById('auth-step-pin').classList.remove('hidden');
-                document.getElementById('login-pin').value = '';
-                document.getElementById('login-pin').focus();
-            } else {
-                document.getElementById('auth-header-icon').textContent = '✨';
-                document.getElementById('auth-header-title').textContent = 'Activación de Cuenta';
-                document.getElementById('auth-header-desc').textContent = 'Verificamos tu identidad en la lista oficial del curso.';
-                document.getElementById('activate-student-name').textContent = record.name;
-                document.getElementById('new-pin-1').value = '';
-                document.getElementById('new-pin-2').value = '';
-                document.getElementById('auth-step-activate').classList.remove('hidden');
-                document.getElementById('new-pin-1').focus();
+                showToast('❌ Error de conexión con Google Sheets');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Continuar →'; }
             }
         }
 
         async function verifyExistingPin() {
-            if (!pendingAuthStudent) return;
+            if (!pendingAuthUser) return;
             const enteredPin = document.getElementById('login-pin').value.trim();
             if (enteredPin.length !== 4) {
                 showToast('⚠️ Ingresá los 4 números de tu PIN');
@@ -1467,36 +1194,55 @@
             try {
                 const res = await fetch(API_URL, {
                     method: 'POST',
-                    body: JSON.stringify({ action: 'login', ci: pendingAuthStudent.ci, pin: enteredPin })
+                    body: JSON.stringify({ action: 'login', ci: pendingAuthUser.user.ci, pin: enteredPin })
                 });
                 const data = await res.json();
-                if (data && data.ok) {
-                    const updated = mapBackendStudentData(data, pendingAuthStudent.ci);
-                    updated.pin = enteredPin;
-                    if (btn) { btn.disabled = false; btn.textContent = 'Ingresar a mi espacio'; }
-                    completeStudentLogin(updated, document.getElementById('remember-device').checked);
-                    showToast('🔓 Sesión iniciada correctamente');
-                    return;
-                } else if (data && data.error) {
-                    if (btn) { btn.disabled = false; btn.textContent = 'Ingresar a mi espacio'; }
-                    showToast(`❌ ${data.error}`);
+                if (!data || !data.ok) {
+                    showToast(data?.error || '❌ PIN incorrecto');
                     return;
                 }
-            } catch (e) {}
-
-            if (btn) { btn.disabled = false; btn.textContent = 'Ingresar a mi espacio'; }
-
-            if (enteredPin !== pendingAuthStudent.pin) {
-                showToast('❌ PIN incorrecto. Si lo olvidaste, consultá al docente');
-                return;
+                const mapped = mapBackendPayload(data, pendingAuthUser.user.ci);
+                mapped.user.pin = enteredPin;
+                completeLogin(mapped, document.getElementById('remember-device').checked);
+                showToast(mapped.isTeacher ? '👨‍🏫 Sesión docente iniciada' : '🔓 Sesión iniciada');
+            } catch (e) {
+                showToast('❌ Error al verificar PIN');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Ingresar a mi espacio'; }
             }
+        }
 
-            completeStudentLogin(pendingAuthStudent, document.getElementById('remember-device').checked);
-            showToast('🔓 Sesión iniciada correctamente');
+        function handleSelfieCapture(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 320;
+                    const scale = Math.min(1, maxW / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    selfieBase64Data = dataUrl.split(',')[1];
+
+                    const prev = document.getElementById('selfie-preview');
+                    prev.src = dataUrl;
+                    prev.classList.remove('hidden');
+                    document.getElementById('selfie-btn-label').textContent = '✓ Selfie lista (tocá para repetir)';
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         async function activateNewStudentPin() {
-            if (!pendingAuthStudent) return;
+            if (!pendingAuthUser) return;
             const p1 = document.getElementById('new-pin-1').value.replace(/\D/g, '');
             const p2 = document.getElementById('new-pin-2').value.replace(/\D/g, '');
 
@@ -1508,163 +1254,392 @@
                 showToast('⚠️ Los dos PIN ingresados no coinciden');
                 return;
             }
+            if (!selfieBase64Data) {
+                showToast('🤳 Es obligatorio tomar una selfie para activar tu cuenta');
+                return;
+            }
 
             const btn = document.getElementById('btn-activate-pin');
-            if (btn) { btn.disabled = true; btn.textContent = 'Guardando PIN...'; }
+            if (btn) { btn.disabled = true; btn.textContent = 'Guardando PIN y foto...'; }
 
             try {
                 const res = await fetch(API_URL, {
                     method: 'POST',
-                    body: JSON.stringify({ action: 'activar', ci: pendingAuthStudent.ci, pin: p1 })
+                    body: JSON.stringify({
+                        action: 'activar',
+                        ci: pendingAuthUser.user.ci,
+                        pin: p1,
+                        fotoBase64: selfieBase64Data,
+                        mimeType: 'image/jpeg'
+                    })
                 });
                 const data = await res.json();
-                if (data && data.ok) {
-                    const updated = mapBackendStudentData(data, pendingAuthStudent.ci);
-                    updated.pin = p1;
-                    if (btn) { btn.disabled = false; btn.textContent = 'Guardar mi PIN y entrar'; }
-                    completeStudentLogin(updated, document.getElementById('remember-device-activate').checked);
-                    showToast(`✅ PIN guardado en la planilla y sesión iniciada`);
+                if (!data || !data.ok) {
+                    showToast(data?.error || '❌ No se pudo activar la cuenta');
                     return;
                 }
-            } catch (e) {}
-
-            if (btn) { btn.disabled = false; btn.textContent = 'Guardar mi PIN y entrar'; }
-            pendingAuthStudent.pin = p1;
-            completeStudentLogin(pendingAuthStudent, document.getElementById('remember-device-activate').checked);
-            showToast(`✅ PIN ${p1} guardado en la planilla y sesión iniciada`);
+                const mapped = mapBackendPayload(data, pendingAuthUser.user.ci);
+                mapped.user.pin = p1;
+                completeLogin(mapped, document.getElementById('remember-device-activate').checked);
+                showToast('✅ Cuenta activada correctamente');
+            } catch (e) {
+                showToast('❌ Error de conexión al activar');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Guardar PIN, foto y entrar'; }
+            }
         }
 
-        function completeStudentLogin(studentObj, remember) {
-            studentState.loggedIn = true;
-            studentState.currentStudent = studentObj;
+        function completeLogin(mappedPayload, remember) {
+            sessionState.loggedIn = true;
+            sessionState.isTeacher = mappedPayload.isTeacher;
+            sessionState.user = mappedPayload.user;
+            sessionState.attendance = mappedPayload.attendance;
+            sessionState.tasks = mappedPayload.tasks;
+            sessionState.rosterList = mappedPayload.rosterList;
+
             if (remember) {
-                localStorage.setItem('fisica3ems_session', JSON.stringify(studentObj));
-            }
-            const groupBadge = document.getElementById('header-group-badge');
-            if (groupBadge && studentObj.group) {
-                groupBadge.textContent = studentObj.group;
+                localStorage.setItem('fisica3ems_session_v2', JSON.stringify(mappedPayload));
             }
             resetAuthStep();
-            updateStudentUI();
-        }
-
-        function fillDemoCredentials() {
-            document.getElementById('login-ci').value = '51234567';
-            checkStudentCI();
-            setTimeout(() => {
-                document.getElementById('login-pin').value = '1234';
-                verifyExistingPin();
-            }, 300);
-        }
-
-        function fillDemoFirstLogin() {
-            officialRosterDB['54321987'].pin = '';
-            document.getElementById('login-ci').value = '54321987';
-            checkStudentCI();
-            showToast('✨ Probá crear un PIN de 4 números para Lucas');
+            updateSessionUI();
+            renderCourse();
         }
 
         function handleLogout() {
-            studentState.loggedIn = false;
-            localStorage.removeItem('fisica3ems_session');
-            localStorage.removeItem('fisica3ems_demo_ci');
+            sessionState.loggedIn = false;
+            sessionState.isTeacher = false;
+            sessionState.user = null;
+            sessionState.attendance = [];
+            sessionState.tasks = [];
+            sessionState.rosterList = [];
+            localStorage.removeItem('fisica3ems_session_v2');
             resetAuthStep();
-            updateStudentUI();
+            updateSessionUI();
+            renderCourse();
+            switchTab('curso');
             showToast('👋 Sesión cerrada');
         }
 
-        function updateStudentUI() {
+        function updateSessionUI() {
             const loginCard = document.getElementById('student-login-card');
             const dashboard = document.getElementById('student-dashboard');
-            const navDot = document.getElementById('nav-badge-dot');
+            const sessionBanner = document.getElementById('student-session-banner');
+            const teacherBtn = document.getElementById('btn-teacher-roster');
+            const groupBadge = document.getElementById('header-group-badge');
 
-            if (!studentState.loggedIn) {
+            if (!sessionState.loggedIn || !sessionState.user) {
                 loginCard.classList.remove('hidden');
                 dashboard.classList.add('hidden');
+                if (sessionBanner) sessionBanner.classList.add('hidden');
+                if (teacherBtn) teacherBtn.classList.add('hidden');
                 return;
             }
 
-            const st = studentState.currentStudent || officialRosterDB['51234567'];
-            document.getElementById('student-initials').textContent = st.initials;
-            document.getElementById('student-name').textContent = st.name;
-            document.getElementById('student-meta').textContent = `CI: ${st.ciFormatted} · Grupo ${st.group || '3.º 1'}`;
-            document.getElementById('teacher-personal-msg').textContent = st.personalMsg;
+            const u = sessionState.user;
+            if (groupBadge && u.group) groupBadge.textContent = u.group;
+
+            // Control estricto de visibilidad docente vs alumno
+            if (teacherBtn) {
+                teacherBtn.classList.toggle('hidden', !sessionState.isTeacher);
+            }
+            if (sessionBanner) {
+                sessionBanner.classList.toggle('hidden', sessionState.isTeacher);
+                const bName = document.getElementById('banner-student-name');
+                if (bName) bName.textContent = u.name;
+            }
 
             loginCard.classList.add('hidden');
             dashboard.classList.remove('hidden');
-            if (navDot) navDot.classList.add('hidden');
 
-            const completedCount = studentState.tasks.filter(t => t.status !== 'pending').length;
-            const pct = studentState.tasks.length > 0
-                ? Math.round((completedCount / studentState.tasks.length) * 100)
-                : 0;
+            document.getElementById('student-name').textContent = u.name;
+            document.getElementById('student-meta').textContent = sessionState.isTeacher
+                ? `Docente · CI: ${u.ciFormatted}`
+                : `CI: ${u.ciFormatted} · Grupo ${u.group}`;
+            document.getElementById('teacher-personal-msg').textContent = u.personalMsg;
+
+            const avatarImg = document.getElementById('student-avatar-img');
+            const initialsBox = document.getElementById('student-initials');
+            if (u.fotoUrl) {
+                avatarImg.src = u.fotoUrl;
+                avatarImg.classList.remove('hidden');
+                initialsBox.classList.add('hidden');
+            } else {
+                avatarImg.classList.add('hidden');
+                initialsBox.classList.remove('hidden');
+                initialsBox.textContent = u.initials;
+            }
+
+            const pct = Math.min(100, Math.max(0, Number(u.progresoPct || 0)));
             document.getElementById('progress-percent-label').textContent = `${pct} %`;
             document.getElementById('progress-bar-fill').style.width = `${pct}%`;
 
+            // Resumen de asistencia (F = 1, 1F = 0.5, FJ = 1, T = llegada tarde)
+            let totalFaltas = 0;
+            let totalTardes = 0;
+            sessionState.attendance.forEach(a => {
+                const code = String(a.codigo || a.tipo || a.Tipo || '').trim().toUpperCase();
+                if (code === 'F' || code === 'FJ' || code.includes('FALTA')) totalFaltas += 1;
+                else if (code === '1F' || code.includes('1H')) totalFaltas += 0.5;
+                else if (code === 'T' || code.includes('TARDE')) totalTardes += 1;
+            });
+
             const attBtn = document.getElementById('attendance-summary-btn');
             if (attBtn) {
-                const count = studentState.attendance.length;
-                attBtn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${count === 0 ? 'Sin inasistencias' : `Ver detalle (${count} registros)`} <span class="text-[10px]">›</span>`;
+                attBtn.textContent = `${totalFaltas} faltas · ${totalTardes} tardes ›`;
             }
 
-            const gate = document.getElementById('realtime-exam-gate');
-            const status = document.getElementById('realtime-exam-status');
-            if (studentState.realtimeDone) {
-                gate.classList.add('hidden');
-                status.classList.remove('hidden');
-            } else {
-                gate.classList.remove('hidden');
-                status.classList.add('hidden');
-            }
-
+            // Lista de calificaciones y entregas
             const tasksList = document.getElementById('student-tasks-list');
-            tasksList.innerHTML = studentState.tasks.map(t => {
-                const modTag = t.modality === 'presencial'
-                    ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">🏫 Presencial</span>`
-                    : `<span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md">📲 Virtual</span>`;
+            if (sessionState.tasks.length === 0) {
+                tasksList.innerHTML = `<div class="bg-white rounded-2xl p-4 border border-slate-200 text-xs text-slate-500 text-center">Aún no hay calificaciones o entregas registradas.</div>`;
+            } else {
+                tasksList.innerHTML = sessionState.tasks.map(t => {
+                    const title = t.Titulo_Actividad || t.titulo || 'Actividad';
+                    const nota = String(t.Nota || t.nota || '').trim();
+                    const estado = String(t.Estado || t.estado || '').trim();
+                    const dev = String(t.Devolucion || t.devolucion || '').trim();
+                    const mod = String(t.Modalidad || t.modalidad || '').toLowerCase();
 
-                const badge = t.status === 'done'
-                    ? `<span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">✅ ${t.grade}</span>`
-                    : t.status === 'review'
-                        ? `<span class="text-[11px] font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">⏳ ${t.grade}</span>`
-                        : `<span class="text-[11px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">⚠️ Pendiente</span>`;
+                    return `
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-900">${title}</p>
+                                    <span class="inline-block mt-1 text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
+                                        ${mod.includes('pres') ? '🏫 Presencial' : '📲 Virtual'}
+                                    </span>
+                                </div>
+                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${nota ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                                    ${nota || estado || 'Registrado'}
+                                </span>
+                            </div>
+                            ${dev ? `<p class="text-xs text-slate-600 leading-relaxed">${dev}</p>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (sessionState.isTeacher) {
+                initTeacherRosterPanel();
+            }
+        }
+
+        // =========================================================================
+        // 8. SUBIDA DE ENTREGAS A GOOGLE DRIVE
+        // =========================================================================
+        function populateUploadActivities() {
+            const sel = document.getElementById('upload-activity-select');
+            if (!sel) return;
+            const opts = [];
+            courseMonths.forEach(m => {
+                m.items.forEach(it => {
+                    opts.push(`<option value="${it.id}|${it.title}">${m.month} · ${it.title}</option>`);
+                });
+            });
+            sel.innerHTML = opts.length > 0
+                ? opts.join('')
+                : `<option value="general|Entrega de actividad">Entrega de actividad</option>`;
+        }
+
+        function handleDashboardFileSelect(input) {
+            dashboardSelectedFile = input.files && input.files[0] ? input.files[0] : null;
+            const lbl = document.getElementById('dashboard-file-label');
+            if (lbl) lbl.textContent = dashboardSelectedFile ? dashboardSelectedFile.name : 'Ningún archivo seleccionado';
+        }
+
+        async function submitDashboardUpload() {
+            if (!sessionState.loggedIn || !sessionState.user) return;
+            if (!dashboardSelectedFile) {
+                showToast('📎 Elegí primero una foto o PDF');
+                return;
+            }
+
+            const btn = document.getElementById('btn-dashboard-upload');
+            if (btn) { btn.disabled = true; btn.textContent = 'Subiendo a Drive...'; }
+
+            const selVal = document.getElementById('upload-activity-select').value;
+            const [actId, actTitle] = selVal.split('|');
+
+            try {
+                const base64 = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(dashboardSelectedFile);
+                });
+
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'subir_entrega',
+                        ci: sessionState.user.ci,
+                        nombre: sessionState.user.name,
+                        idActividad: actId,
+                        tituloActividad: actTitle,
+                        fileName: dashboardSelectedFile.name,
+                        mimeType: dashboardSelectedFile.type || 'application/octet-stream',
+                        base64Data: base64
+                    })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    showToast(data?.error || '❌ No se pudo subir el archivo');
+                    return;
+                }
+
+                sessionState.tasks.unshift({
+                    Titulo_Actividad: actTitle,
+                    Modalidad: 'virtual',
+                    Estado: 'En revisión',
+                    Nota: '',
+                    Devolucion: 'Archivo enviado a Drive correctamente.'
+                });
+                dashboardSelectedFile = null;
+                document.getElementById('dashboard-file-label').textContent = 'Ningún archivo seleccionado';
+                updateSessionUI();
+                showToast('✅ Entrega guardada en Google Drive');
+            } catch (e) {
+                showToast('❌ Error al subir archivo');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '📤 Enviar entrega a Drive'; }
+            }
+        }
+
+        // =========================================================================
+        // 9. PANEL DOCENTE: TOMA DE LISTA POR TARJETAS GRANDES
+        // =========================================================================
+        const ROSTER_STATES = [
+            { code: 'P', label: '✅ PRESENTE', cls: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+            { code: 'F', label: '❌ FALTA (2h)', cls: 'bg-rose-50 text-rose-800 border-rose-300' },
+            { code: '1F', label: '🟠 FALTA 1h MÓDULO', cls: 'bg-orange-50 text-orange-800 border-orange-300' },
+            { code: 'T', label: '🕐 LLEGADA TARDE', cls: 'bg-amber-50 text-amber-800 border-amber-300' },
+            { code: 'FJ', label: '📄 JUSTIFICADA', cls: 'bg-sky-50 text-sky-800 border-sky-300' }
+        ];
+        let rosterMarks = {};
+
+        function initTeacherRosterPanel() {
+            const dateInput = document.getElementById('roster-date');
+            if (dateInput && !dateInput.value) {
+                const today = new Date();
+                dateInput.value = today.toISOString().slice(0, 10);
+            }
+
+            const groupSel = document.getElementById('roster-group-filter');
+            if (groupSel) {
+                const groups = [...new Set(sessionState.rosterList.map(s => String(s.Grupo || s.grupo || '').trim()).filter(Boolean))];
+                groupSel.innerHTML = `<option value="TODOS">Todos (${groups.length})</option>` +
+                    groups.map(g => `<option value="${g}">${g}</option>`).join('');
+            }
+
+            sessionState.rosterList.forEach(st => {
+                const ci = String(st.CI || st.ci || '').trim();
+                if (ci && typeof rosterMarks[ci] === 'undefined') rosterMarks[ci] = 0;
+            });
+
+            renderTeacherRosterCards();
+        }
+
+        function cycleRosterStatus(ci) {
+            rosterMarks[ci] = ((rosterMarks[ci] || 0) + 1) % ROSTER_STATES.length;
+            renderTeacherRosterCards();
+        }
+
+        function renderTeacherRosterCards() {
+            const container = document.getElementById('teacher-roster-cards');
+            if (!container) return;
+
+            const gFilter = document.getElementById('roster-group-filter')?.value || 'TODOS';
+            const sgFilter = document.getElementById('roster-subgroup-filter')?.value || 'TODOS';
+
+            const filtered = sessionState.rosterList.filter(st => {
+                const g = String(st.Grupo || st.grupo || '').trim();
+                const sg = String(st.Subgrupo || st.subgrupo || '').trim().toUpperCase();
+                if (gFilter !== 'TODOS' && g !== gFilter) return false;
+                if (sgFilter !== 'TODOS' && sg !== sgFilter) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-5 border border-slate-200 text-center text-xs text-slate-500">No hay estudiantes para el filtro seleccionado.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(st => {
+                const ci = String(st.CI || st.ci || '').trim();
+                const name = String(st.Nombre || st.nombre || '').trim();
+                const foto = String(st.Foto_URL || st.fotoUrl || '').trim();
+                const stObj = ROSTER_STATES[rosterMarks[ci] || 0];
 
                 return `
-                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="space-y-1">
-                                <p class="text-xs font-bold text-slate-900">${t.title}</p>
-                                ${modTag}
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2.5">
+                        <div class="flex items-center gap-3">
+                            ${foto
+                                ? `<img src="${foto}" alt="${name}" class="w-[76px] h-[76px] rounded-2xl object-cover border border-slate-200 shrink-0">`
+                                : `<div class="w-[76px] h-[76px] rounded-2xl bg-slate-200 text-slate-700 font-extrabold text-lg flex items-center justify-center shrink-0">${name.slice(0, 2).toUpperCase()}</div>`
+                            }
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-extrabold text-slate-900 leading-snug">${name}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">CI: ${ci} · ${st.Grupo || ''} ${st.Subgrupo ? `(Sub. ${st.Subgrupo})` : ''}</p>
                             </div>
-                            ${badge}
                         </div>
-                        <p class="text-[11px] text-slate-500">${t.feedback}</p>
-                        ${t.status === 'pending' && t.modality === 'virtual' ? `
-                            <button onclick="openUploadModal('${t.id}')"
-                                class="w-full py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold border border-brand-200 transition">
-                                📤 Subir archivo a Drive
-                            </button>
-                        ` : ''}
+                        <button onclick="cycleRosterStatus('${ci}')"
+                            class="w-full min-h-[50px] rounded-xl border text-xs font-extrabold tracking-wide transition active:scale-[0.99] ${stObj.cls}">
+                            ${stObj.label}
+                        </button>
                     </div>
                 `;
             }).join('');
         }
 
-        // =========================================================================
-        // 7. NOTIFICACIONES RÁPIDAS (TOAST)
-        // =========================================================================
-        let toastTimer = null;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            if (!toast) return;
-            toast.textContent = msg;
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        async function saveTeacherRoster() {
+            if (!sessionState.isTeacher || !sessionState.user) return;
+            const fecha = document.getElementById('roster-date').value;
+            const tipoClase = document.getElementById('roster-class-type').value;
+            if (!fecha) {
+                showToast('📅 Seleccioná una fecha');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-roster');
+            if (btn) { btn.disabled = true; btn.textContent = 'Guardando lista...'; }
+
+            const registros = sessionState.rosterList.map(st => {
+                const ci = String(st.CI || st.ci || '').trim();
+                const stateObj = ROSTER_STATES[rosterMarks[ci] || 0];
+                return {
+                    ci,
+                    nombre: st.Nombre || st.nombre || '',
+                    estado: stateObj.code
+                };
+            });
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'guardar_lista',
+                        ciDocente: sessionState.user.ci,
+                        pinDocente: sessionState.user.pin,
+                        fecha,
+                        tipoClase,
+                        registros
+                    })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    showToast(data?.error || '❌ Error al guardar lista');
+                    return;
+                }
+                showToast('✅ Lista guardada en Google Sheets');
+            } catch (e) {
+                showToast('❌ Error de conexión al guardar lista');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '💾 Guardar Lista en Google Sheets'; }
+            }
         }
 
         // =========================================================================
-        // 8. MODALES INTERACTIVOS (AVISOS, REFERENCIAS, SIMULADOR, ENTREGA, EXAMEN)
+        // 10. MODALES DE AVISOS Y DETALLE DE ASISTENCIA + NAVEGACIÓN
         // =========================================================================
         function closeModal() {
             document.getElementById('modal-backdrop').classList.add('hidden');
@@ -1674,372 +1649,109 @@
             const badge = document.getElementById('announcement-badge');
             if (badge) badge.classList.add('hidden');
 
-            const cardsHtml = announcementsList.map(a => a.highlight ? `
-                <div class="bg-amber-50 border-l-4 border-amber-400 rounded-2xl p-3.5 space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase text-amber-800">${a.badge}</span>
-                        <span class="text-[10px] text-amber-700 font-medium">${a.date}</span>
-                    </div>
-                    <p class="text-xs text-slate-800 leading-relaxed font-medium">${a.text}</p>
-                </div>
-            ` : `
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold uppercase text-slate-500">${a.badge}</span>
-                        <span class="text-[10px] text-slate-400">${a.date}</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">${a.text}</p>
-                </div>
-            `).join('');
-
             const box = document.getElementById('modal-box');
-            box.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
-                        <span>📢</span> Avisos del Curso
-                    </span>
-                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-                </div>
-                <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-                    ${cardsHtml}
-                </div>
-                <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-bold">
-                    Entendido
-                </button>
-            `;
-            document.getElementById('modal-backdrop').classList.remove('hidden');
-        }
-
-        function openAboutModal() {
-            const box = document.getElementById('modal-box');
-            box.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600">Acerca del Aula Virtual</span>
-                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-                </div>
-                <div class="space-y-3">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">Referencias visuales del curso</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Cada actividad se identifica por color e ícono:</p>
-                    </div>
-
-                    <div class="space-y-2 text-xs">
-                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/70 border-l-4 border-blue-500">
-                            <span class="text-lg">📄</span>
-                            <div>
-                                <p class="font-bold text-slate-900">Material de consulta</p>
-                                <p class="text-[11px] text-slate-600">Repartidos teóricos, guías de ejercicios y apuntes en PDF.</p>
-                            </div>
+            const content = announcementsList.length === 0
+                ? `<p class="text-xs text-slate-500">No hay avisos publicados en este momento.</p>`
+                : announcementsList.map(a => `
+                    <div class="${a.highlight ? 'bg-amber-50 border-l-4 border-amber-400' : 'bg-slate-50 border border-slate-200'} rounded-2xl p-3.5 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-800">${a.badge}</span>
+                            <span class="text-[11px] text-slate-500">${a.date}</span>
                         </div>
-
-                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50/70 border-l-4 border-emerald-500">
-                            <span class="text-lg">🔬</span>
-                            <div>
-                                <p class="font-bold text-slate-900">Laboratorio y Simuladores</p>
-                                <p class="text-[11px] text-slate-600">Protocolos experimentales y enlaces directos a simuladores interactivos.</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-amber-50/70 border-l-4 border-amber-500">
-                            <span class="text-lg">📝</span>
-                            <div>
-                                <p class="font-bold text-slate-900">Evaluaciones y Actividades</p>
-                                <p class="text-[11px] text-slate-600">Escritos, ejercicios de clase, informes y entregas.</p>
-                            </div>
-                        </div>
+                        <p class="text-xs text-slate-800 leading-relaxed font-medium">${a.text}</p>
                     </div>
+                `).join('');
 
-                    <div class="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
-                        <p class="font-bold text-slate-800">Modalidades de entrega:</p>
-                        <p class="text-[11px] text-slate-600"><span class="font-bold bg-slate-200/80 text-slate-700 px-1.5 py-0.5 rounded">🏫 Presencial</span> Se realiza o entrega en mano en clase (aquí queda la propuesta/corrección de respaldo y la nota en Mi Estado).</p>
-                        <p class="text-[11px] text-slate-600"><span class="font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">📲 Virtual</span> Se sube foto del cuaderno o PDF desde la pestaña <strong>Mi Estado</strong>.</p>
-                    </div>
-
-                    <div class="pt-2 border-t border-slate-100 space-y-1 text-xs">
-                        <p class="font-bold text-slate-800 flex items-center gap-1.5"><span>🛡️</span> Privacidad y uso seguro:</p>
-                        <p class="text-[11px] text-slate-600 leading-relaxed">
-                            Esta herramienta es una página web educativa de consulta (PWA). <strong>No accede a archivos, fotos, ubicación ni cuentas personales</strong> del dispositivo, no solicita contraseñas de correo y puede utilizarse directamente desde cualquier navegador sin necesidad de instalar nada.
-                        </p>
-                    </div>
-                </div>
-                <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-brand-600 text-white text-xs font-bold">
-                    Cerrar
-                </button>
-            `;
-            document.getElementById('modal-backdrop').classList.remove('hidden');
-        }
-
-        function openMaterialPreview(title, meta = '', url = '') {
-            const box = document.getElementById('modal-box');
             box.innerHTML = `
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase text-blue-600">📄 Material de Consulta</span>
-                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">📢 Avisos del Curso</span>
+                    <button onclick="closeModal()" class="min-h-[44px] w-11 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
                 </div>
-                <div class="space-y-1.5">
-                    <h3 class="text-base font-extrabold text-slate-900">${title}</h3>
-                    ${meta ? `<p class="text-xs text-slate-600">${meta}</p>` : ''}
-                </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-600 space-y-1.5">
-                    <p>Podés abrir el archivo directamente en modo lectura rápida sin ocupar memoria en el teléfono.</p>
-                </div>
-                ${url
-                    ? `<a href="${url}" target="_blank" rel="noopener" onclick="closeModal()" class="block w-full py-3 rounded-xl bg-brand-600 text-white text-xs font-bold text-center">📄 Abrir Material en Drive</a>`
-                    : `<button onclick="closeModal()" class="w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-bold">Cerrar</button>`
-                }
+                <div class="space-y-2.5 max-h-72 overflow-y-auto">${content}</div>
+                <button onclick="closeModal()" class="w-full min-h-[48px] rounded-xl bg-slate-900 text-white text-xs font-bold">Cerrar</button>
             `;
             document.getElementById('modal-backdrop').classList.remove('hidden');
-        }
-
-        function openSimulatorModal(title, url, meta = '') {
-            const finalUrl = buildResourceUrl(url, title);
-            const box = document.getElementById('modal-box');
-            box.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase text-emerald-600">🔬 Laboratorio / Simulador</span>
-                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-                </div>
-                <div class="space-y-1.5">
-                    <h3 class="text-base font-extrabold text-slate-900">${title}</h3>
-                    ${meta ? `<p class="text-xs text-slate-600">${meta}</p>` : ''}
-                </div>
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] font-mono text-emerald-900 break-all">
-                    ${url}
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button onclick="closeModal()" class="py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Volver</button>
-                    <a href="${finalUrl}" target="_blank" rel="noopener" onclick="closeModal(); showToast('🚀 Abriendo simulador...')" class="py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold text-center">Iniciar Simulación</a>
-                </div>
-            `;
-            document.getElementById('modal-backdrop').classList.remove('hidden');
-        }
-
-        let selectedUploadFile = null;
-
-        function openUploadModal(taskId) {
-            selectedUploadFile = null;
-            const task = studentState.tasks.find(t => t.id === taskId);
-            const st = studentState.currentStudent || officialRosterDB['51234567'];
-            const safeName = st.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
-            const box = document.getElementById('modal-box');
-            box.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase text-brand-600">Buzón Privado · Google Drive</span>
-                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-                </div>
-                <h3 class="text-sm font-extrabold text-slate-900">${task.title}</h3>
-                <p class="text-xs text-slate-500">
-                    El archivo se guardará automáticamente en la carpeta privada del docente renombrado como <strong class="text-slate-700">${safeName}_${taskId.toUpperCase()}.pdf</strong>.
-                </p>
-                <label class="block border-2 border-dashed border-brand-300 bg-brand-50/50 rounded-2xl p-5 text-center cursor-pointer hover:bg-brand-50 transition">
-                    <span class="text-2xl block mb-1">📎</span>
-                    <span class="text-xs font-bold text-brand-700 block">Tocá para elegir foto del cuaderno o PDF</span>
-                    <span id="selected-file-label" class="text-[11px] text-slate-500 mt-1 block">Ningún archivo seleccionado</span>
-                    <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleFileSelect(this)">
-                </label>
-                <button id="btn-confirm-upload" onclick="confirmTaskUpload('${taskId}')"
-                    class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md transition">
-                    Confirmar envío a Drive
-                </button>
-            `;
-            document.getElementById('modal-backdrop').classList.remove('hidden');
-        }
-
-        function handleFileSelect(input) {
-            selectedUploadFile = input.files && input.files[0] ? input.files[0] : null;
-            const lbl = document.getElementById('selected-file-label');
-            if (lbl) lbl.textContent = selectedUploadFile ? selectedUploadFile.name : 'Ningún archivo seleccionado';
-        }
-
-        async function confirmTaskUpload(taskId) {
-            const task = studentState.tasks.find(t => t.id === taskId);
-            const st = studentState.currentStudent || officialRosterDB['51234567'];
-            const btn = document.getElementById('btn-confirm-upload');
-            if (btn) { btn.disabled = true; btn.textContent = 'Subiendo a Drive...'; }
-
-            if (selectedUploadFile && st.ci) {
-                try {
-                    const base64 = await new Promise((resolve, reject) => {
-                        const reader = new FileReader();
-                        reader.onload = () => resolve(String(reader.result).split(',')[1]);
-                        reader.onerror = reject;
-                        reader.readAsDataURL(selectedUploadFile);
-                    });
-
-                    await fetch(API_URL, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            action: 'subir_entrega',
-                            ci: st.ci,
-                            nombre: st.name,
-                            idActividad: taskId,
-                            tituloActividad: task ? task.title : taskId,
-                            fileName: selectedUploadFile.name,
-                            mimeType: selectedUploadFile.type || 'application/octet-stream',
-                            base64Data: base64
-                        })
-                    });
-                } catch (e) {}
-            }
-
-            if (task) {
-                task.status = 'review';
-                task.grade = 'En revisión';
-                task.feedback = 'Entregado desde el celular. Guardado en carpeta privada de Drive.';
-            }
-            closeModal();
-            updateStudentUI();
-            showToast('✅ Tarea subida correctamente a Drive');
-        }
-
-        function unlockRealtimeExam() {
-            const code = document.getElementById('board-code-input').value.trim().toUpperCase();
-            if (code !== 'TESLA26') {
-                showToast('❌ Código incorrecto (Probá con: TESLA26)');
-                return;
-            }
-
-            const box = document.getElementById('modal-box');
-            box.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
-                        Sesión Activa · Candado Único
-                    </span>
-                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-                </div>
-                <h3 class="text-base font-extrabold text-slate-900">Evaluación: Fuerza Magnética</h3>
-                <div class="space-y-3 text-xs">
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-                        <p class="font-bold text-slate-800">1. ¿Cuál es la unidad de intensidad de campo magnético <span class="vec">B</span> en el Sistema Internacional?</p>
-                        <label class="flex items-center gap-2"><input type="radio" name="q1" value="ok" checked> Tesla (T)</label>
-                        <label class="flex items-center gap-2"><input type="radio" name="q1" value="no"> Weber (Wb)</label>
-                        <label class="flex items-center gap-2"><input type="radio" name="q1" value="no"> Newton por Coulomb (N/C)</label>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-                        <p class="font-bold text-slate-800">2. Una carga ingresa paralela a las líneas de un campo magnético uniforme. El módulo de la fuerza magnética es:</p>
-                        <label class="flex items-center gap-2"><input type="radio" name="q2" value="ok" checked> Nulo (0 N)</label>
-                        <label class="flex items-center gap-2"><input type="radio" name="q2" value="no"> Máximo (q·v·B)</label>
-                    </div>
-                </div>
-                <button onclick="submitRealtimeExam()"
-                    class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">
-                    Enviar evaluación y bloquear intento
-                </button>
-            `;
-            document.getElementById('modal-backdrop').classList.remove('hidden');
-        }
-
-        async function submitRealtimeExam() {
-            const st = studentState.currentStudent || officialRosterDB['51234567'];
-            const q1Ok = document.querySelector('input[name="q1"]:checked')?.value === 'ok';
-            const q2Ok = document.querySelector('input[name="q2"]:checked')?.value === 'ok';
-            const correctas = (q1Ok ? 1 : 0) + (q2Ok ? 1 : 0);
-            const nota = correctas * 6;
-
-            try {
-                await fetch(API_URL, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        action: 'guardar_evaluacion',
-                        ci: st.ci,
-                        estudiante: st.name,
-                        grupo: st.group || '3.º 1',
-                        tarea: 'Evaluación Rápida: Fuerza Magnética',
-                        calificacion: nota,
-                        correctas,
-                        totalPreguntas: 2,
-                        detalle: `P1: ${q1Ok ? 'Correcta' : 'Incorrecta'} | P2: ${q2Ok ? 'Correcta' : 'Incorrecta'}`
-                    })
-                });
-            } catch (e) {}
-
-            studentState.realtimeDone = true;
-            localStorage.setItem('fisica3ems_realtime', 'true');
-            closeModal();
-            updateStudentUI();
-            showToast('🔒 Evaluación enviada y bloqueada en el servidor');
         }
 
         function openAttendanceModal() {
             const box = document.getElementById('modal-box');
-            const rowsHtml = studentState.attendance.length === 0
-                ? `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 text-center">✅ ¡Asistencia perfecta! No tenés inasistencias ni llegadas tarde registradas.</div>`
-                : studentState.attendance.map(item => {
-                    const styleMap = {
-                        'Falta': {
-                            card: 'bg-rose-50/70 border border-rose-200',
-                            badge: 'bg-rose-100 text-rose-700'
-                        },
-                        'Falta justificada': {
-                            card: 'bg-sky-50/70 border border-sky-200',
-                            badge: 'bg-sky-100 text-sky-700'
-                        },
-                        'Llegada tarde': {
-                            card: 'bg-amber-50/70 border border-amber-200',
-                            badge: 'bg-amber-100 text-amber-800'
-                        }
-                    }[item.type] || {
-                        card: 'bg-slate-50 border border-slate-200',
-                        badge: 'bg-slate-100 text-slate-700'
-                    };
-
-                    return `
-                        <div class="flex items-center justify-between gap-2 p-3 rounded-xl ${styleMap.card}">
-                            <div>
-                                <p class="text-xs font-extrabold text-slate-900">${item.date}</p>
-                                <p class="text-[11px] text-slate-600 mt-0.5">${item.detail}</p>
-                            </div>
-                            <span class="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full ${styleMap.badge}">
-                                ${item.type}
-                            </span>
+            const rows = sessionState.attendance.length === 0
+                ? `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 text-center">✅ Sin inasistencias ni llegadas tarde registradas.</div>`
+                : sessionState.attendance.map(a => `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-900">${formatCleanDate(a.fecha || a.Fecha || '')}</p>
+                            <p class="text-[11px] text-slate-600">${a.detalle || a.Detalle || a.clase || ''}</p>
                         </div>
-                    `;
-                }).join('');
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+                            ${a.codigo || a.tipo || a.Tipo || ''}
+                        </span>
+                    </div>
+                `).join('');
 
             box.innerHTML = `
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-                        <span>📅</span> Registro de Asistencia
-                    </span>
-                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">📅 Detalle de Asistencia</span>
+                    <button onclick="closeModal()" class="min-h-[44px] w-11 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
                 </div>
-                <div class="space-y-1">
-                    <h3 class="text-sm font-extrabold text-slate-900">Detalle de inasistencias y llegadas tarde</h3>
-                    <p class="text-xs text-slate-500">Respaldo informativo cargado desde tu lista personal:</p>
-                </div>
-                <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                    ${rowsHtml}
-                </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-500">
-                    ℹ️ Las justificaciones oficiales se tramitan con adscripción; este registro funciona como respaldo de clase.
-                </div>
-                <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-bold">
-                    Cerrar
-                </button>
+                <div class="space-y-2 max-h-64 overflow-y-auto">${rows}</div>
+                <button onclick="closeModal()" class="w-full min-h-[48px] rounded-xl bg-slate-900 text-white text-xs font-bold">Cerrar</button>
             `;
             document.getElementById('modal-backdrop').classList.remove('hidden');
         }
 
-        // Inicialización al cargar la página
+        function switchTab(tabName) {
+            ['curso', 'formulas', 'foro', 'estado', 'lista'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+            });
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-brand-600', active);
+                btn.classList.toggle('bg-brand-50', active);
+                btn.classList.toggle('font-bold', active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('font-medium', !active);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // =========================================================================
+        // 11. INICIALIZACIÓN Y SERVICE WORKER PWA
+        // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
+            applyFontSize();
+            renderPhysicsData();
+
             try {
-                const savedSession = JSON.parse(localStorage.getItem('fisica3ems_session') || 'null');
-                if (savedSession && savedSession.ci) {
-                    studentState.loggedIn = true;
-                    studentState.currentStudent = savedSession;
-                    const groupBadge = document.getElementById('header-group-badge');
-                    if (groupBadge && savedSession.group) groupBadge.textContent = savedSession.group;
+                const saved = JSON.parse(localStorage.getItem('fisica3ems_session_v2') || 'null');
+                if (saved && saved.user && saved.user.ci) {
+                    sessionState.loggedIn = true;
+                    sessionState.isTeacher = Boolean(saved.isTeacher);
+                    sessionState.user = saved.user;
+                    sessionState.attendance = saved.attendance || [];
+                    sessionState.tasks = saved.tasks || [];
+                    sessionState.rosterList = saved.rosterList || [];
                 }
             } catch (e) {}
 
-            if (localStorage.getItem('fisica3ems_realtime') === 'true') {
-                studentState.realtimeDone = true;
-            }
-            renderMonths();
-            renderForum();
-            renderPhysicsData();
-            updateStudentUI();
+            updateSessionUI();
             loadPublicDataFromSheets();
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            }
         });
     </script>
 </body>
