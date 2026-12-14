@@ -371,10 +371,13 @@
         <div class="card">
           <h3>Subir tarea o foto de ejercicio</h3>
           <label>Actividad</label>
-          <select id="selectActividadEntrega"></select>
-          <label>Seleccionar foto o PDF</label>
-          <input type="file" id="inputArchivoEntrega" accept="image/*,.pdf" />
-          <button class="btn btn-primary btn-block" onclick="subirArchivoEntrega()">Enviar entrega</button>
+          <select id="selectActividadEntrega" onchange="actualizarEstadoFormularioEntrega()"></select>
+          <div id="avisoTareaHecha" class="alert alert-ok" style="display:none"></div>
+          <div id="controlesSubidaEntrega">
+            <label>Seleccionar foto o PDF</label>
+            <input type="file" id="inputArchivoEntrega" accept="image/*,.pdf" />
+            <button class="btn btn-primary btn-block" onclick="subirArchivoEntrega()">Enviar entrega</button>
+          </div>
           <div id="entregaMsg" style="margin-top:10px"></div>
         </div>
 
@@ -537,12 +540,10 @@
     const guardada = leerSesionLocal();
     if (!guardada || !guardada.ci || !guardada.pin) return;
 
-    // Muestra inmediatamente los datos cacheados si existen para no parpadear
     if (guardada.data && guardada.data.ok) {
       aplicarSesionEnUI(guardada.ci, guardada.pin, guardada.data, true);
     }
 
-    // Refresca en segundo plano desde la planilla para traer notas/devoluciones nuevas
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -592,13 +593,15 @@
       renderDatosSI();
       renderForo();
       renderAvisos();
+      if (sesionActual && sesionActual.rol === 'estudiante') {
+        poblarSelectorEntregasAlumno();
+      }
     } catch (err) {
       document.getElementById('cursoLista').innerHTML =
         `<div class="alert alert-err">No se pudo conectar con la planilla. Verificá tu conexión.</div>`;
     }
   }
 
-  // Construye el enlace con los datos del estudiante y compañeros si inició sesión
   function construirEnlaceConSesion(urlBase, item) {
     if (!urlBase) return '';
     if (!sesionActual || sesionActual.rol !== 'estudiante') return urlBase;
@@ -612,7 +615,6 @@
       if (item.ID) url.searchParams.set('tarea', item.ID);
       url.searchParams.set('api', API_URL);
 
-      // Lista compacta de compañeros del grupo: "ci:Nombre|ci:Nombre"
       if (Array.isArray(sesionActual.companeros) && sesionActual.companeros.length > 0) {
         const listaComp = sesionActual.companeros
           .map(c => `${c.ci}:${c.nombre}`)
@@ -662,11 +664,6 @@
         </div>
       `;
     }).join('');
-
-    const sel = document.getElementById('selectActividadEntrega');
-    sel.innerHTML = datosPublicos.curso.map(c =>
-      `<option value="${c.ID}|${c.Titulo}">${c.Mes} · ${c.Titulo}</option>`
-    ).join('');
   }
 
   function renderDatosSI(ejeSeleccionado) {
@@ -831,6 +828,61 @@
     document.getElementById('viewLogin').style.display = 'block';
   }
 
+  function buscarRegistroNotaActividad(idActividad, tituloActividad) {
+    const notas = Array.isArray(sesionActual && sesionActual.notas) ? sesionActual.notas : [];
+    const idNorm = String(idActividad || '').trim().toLowerCase();
+    const titNorm = String(tituloActividad || '').trim().toLowerCase();
+
+    return notas.find(n => {
+      const nId = String(n.ID_Actividad || n.Tarea || '').trim().toLowerCase();
+      const nTit = String(n.Titulo_Actividad || '').trim().toLowerCase();
+      return (idNorm && nId === idNorm) || (titNorm && nTit === titNorm);
+    }) || null;
+  }
+
+  function poblarSelectorEntregasAlumno() {
+    const sel = document.getElementById('selectActividadEntrega');
+    if (!sel) return;
+    const prevVal = sel.value;
+
+    sel.innerHTML = datosPublicos.curso.map(c => {
+      const reg = buscarRegistroNotaActividad(c.ID, c.Titulo);
+      const est = reg ? String(reg.Estado || '').trim() : '';
+      const sufijo = est.toLowerCase() === 'hecho'
+        ? ' [Hecho]'
+        : (est ? ` [${est}]` : '');
+      return `<option value="${c.ID}|${c.Titulo}">${c.Mes} · ${c.Titulo}${sufijo}</option>`;
+    }).join('');
+
+    if (prevVal && [...sel.options].some(o => o.value === prevVal)) {
+      sel.value = prevVal;
+    }
+    actualizarEstadoFormularioEntrega();
+  }
+
+  function actualizarEstadoFormularioEntrega() {
+    const sel = document.getElementById('selectActividadEntrega');
+    const aviso = document.getElementById('avisoTareaHecha');
+    const controles = document.getElementById('controlesSubidaEntrega');
+    if (!sel || !aviso || !controles || !sel.value) return;
+
+    const [idActividad, tituloActividad] = sel.value.split('|');
+    const reg = buscarRegistroNotaActividad(idActividad, tituloActividad);
+    const estado = reg ? String(reg.Estado || '').trim() : '';
+
+    if (estado.toLowerCase() === 'hecho') {
+      const notaTxt = (reg.Nota !== '' && reg.Nota !== undefined) ? ` · Nota: <strong>${reg.Nota}</strong>` : '';
+      const devTxt = reg.Devolucion ? `<div style="margin-top:4px;font-weight:500">${reg.Devolucion}</div>` : '';
+      aviso.style.display = 'block';
+      aviso.innerHTML = `✅ Esta actividad figura como <strong>Hecho</strong>${notaTxt}.${devTxt}`;
+      controles.style.display = 'none';
+    } else {
+      aviso.style.display = 'none';
+      aviso.innerHTML = '';
+      controles.style.display = 'block';
+    }
+  }
+
   function mostrarPanelAlumno() {
     document.getElementById('viewLogin').style.display = 'none';
     document.getElementById('viewAlumno').style.display = 'block';
@@ -856,6 +908,8 @@
 
     document.getElementById('statFaltas').textContent = sesionActual.asistencia.faltas;
     document.getElementById('statTardes').textContent = sesionActual.asistencia.tardes;
+
+    poblarSelectorEntregasAlumno();
 
     document.getElementById('listaNotas').innerHTML = sesionActual.notas.map(n => `
       <div style="padding:10px 0; border-bottom:1px solid var(--border)">
