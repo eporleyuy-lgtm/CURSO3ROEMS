@@ -602,6 +602,13 @@
         // Helper para fracciones limpias en pantalla móvil
         const f = (num, den) => `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
 
+        // Formatea automáticamente guiones bajos (ej. T_AB -> T<sub>AB</sub>) y flechas vectoriales (E⃗ -> <span class="vec">E</span>)
+        function formatEquationHTML(raw) {
+            return String(raw || '')
+                .replace(/([A-Za-zΑ-Ωα-ω0-9⃗])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>')
+                .replace(/([A-Za-zΑ-Ωα-ω])⃗/g, '<span class="vec">$1</span>');
+        }
+
         // Catálogo base completo (Cinemática, Electrostática, Corriente y Circuitos + Kirchhoff, Magnetismo y Faraday)
         const defaultPhysicsDataItems = [
             // --- 1. CINEMÁTICA ---
@@ -614,17 +621,17 @@
             },
             {
                 topic: 'cinematica',
-                name: 'Velocidad en MRUA',
-                unit: 'metro/segundo (m/s)',
-                eq: `v<sub>f</sub> = v₀ + a·t`,
-                context: 'Relaciona velocidad inicial, final y aceleración constante en función del tiempo.'
-            },
-            {
-                topic: 'cinematica',
                 name: 'Ecuación de Torricelli (MRUA)',
                 unit: 'metro (m)',
                 eq: `Δx = ${f('v<sub>f</sub>² − v₀²', '2·a')}`,
                 context: 'Válida para MRUA cuando no interviene explícitamente el intervalo de tiempo.'
+            },
+            {
+                topic: 'cinematica',
+                name: 'Velocidad en MRUA',
+                unit: 'metro/segundo (m/s)',
+                eq: `v<sub>f</sub> = v₀ + a·t`,
+                context: 'Relaciona velocidad inicial, final y aceleración constante en función del tiempo.'
             },
 
             // --- 2. ELECTROSTÁTICA ---
@@ -634,6 +641,20 @@
                 unit: 'Newton (N)',
                 eq: `F<sub>e</sub> = k<sub>e</sub>·${f('|q₁|·|q₂|', 'r²')}`,
                 context: 'Módulo de la fuerza eléctrica entre dos cargas puntuales en reposo en el vacío o aire.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Ley de Gauss para el Campo Eléctrico',
+                unit: 'Newton·metro²/Coulomb (N·m²/C)',
+                eq: `Φ<sub>E</sub> = ${f('q<sub>enc</sub>', 'ε₀')}`,
+                context: 'El flujo eléctrico neto a través de una superficie gaussiana cerrada depende solo de la carga neta encerrada.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Flujo Eléctrico',
+                unit: 'Newton·metro²/Coulomb (N·m²/C)',
+                eq: `Φ<sub>E</sub> = E·S·cos φ`,
+                context: 'Para un campo uniforme sobre una superficie plana S; φ es el ángulo entre <span class="vec">E</span> y el vector normal <span class="vec">S</span>.'
             },
             {
                 topic: 'electrostatica',
@@ -651,45 +672,59 @@
             },
             {
                 topic: 'electrostatica',
-                name: 'Flujo Eléctrico',
-                unit: 'Newton·metro²/Coulomb (N·m²/C)',
-                eq: `Φ<sub>E</sub> = E·S·cos φ`,
-                context: 'Para un campo uniforme sobre una superficie plana S; φ es el ángulo entre <span class="vec">E</span> y el vector normal <span class="vec">S</span>.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Ley de Gauss (Campo Eléctrico)',
-                unit: 'Newton·metro²/Coulomb (N·m²/C)',
-                eq: `Φ<sub>E</sub> = ${f('q<sub>enc</sub>', 'ε₀')}`,
-                context: 'El flujo neto a través de una superficie gaussiana cerrada depende solo de la carga neta encerrada.'
-            },
-            {
-                topic: 'electrostatica',
                 name: 'Campo Eléctrico de un plano cargado',
                 unit: 'Newton/Coulomb (N/C)',
                 eq: `E = ${f('σ', '2·ε₀')}`,
-                context: 'Campo uniforme cerca de un plano infinito con densidad superficial σ = q / A (Coulomb/metro²).'
+                context: 'Campo uniforme cerca de un plano infinito cargado uniformemente.'
             },
             {
                 topic: 'electrostatica',
-                name: 'Trabajo mecánico y trabajo eléctrico',
+                name: 'Densidad superficial de carga',
+                unit: 'Coulomb/metro² (C/m²)',
+                eq: `σ = ${f('q', 'A')}`,
+                context: 'Carga eléctrica distribuida por unidad de área A.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Trabajo mecánico',
                 unit: 'Joule (J)',
-                eq: `T<sub>AB</sub> = q·E·Δx·cos α`,
-                context: 'En campo eléctrico uniforme; debe incluirse el signo de la carga q. General: T<sub>AB</sub> = F·Δx·cos α.'
+                eq: `T<sub>AB</sub> = F·Δx·cos α`,
+                context: 'Trabajo realizado por una fuerza constante F a lo largo de un desplazamiento Δx.'
             },
             {
                 topic: 'electrostatica',
-                name: 'Diferencia de Potencial Eléctrico',
+                name: 'Trabajo eléctrico',
+                unit: 'Joule (J)',
+                eq: `T<sub>AB</sub> = E·q·Δx·cos α`,
+                context: 'En campo eléctrico uniforme; en esta ecuación debe ir el signo de la carga q.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Diferencia de Potencial',
                 unit: 'Volt (V)',
                 eq: `ΔV<sub>AB</sub> = ${f('T<sub>AB</sub>', 'q')} = −E·Δx·cos α`,
-                context: 'Trabajo por unidad de carga; en campo uniforme relaciona diferencia de potencial y desplazamiento.'
+                context: 'Trabajo por unidad de carga; segunda igualdad válida en campo eléctrico uniforme.'
             },
             {
                 topic: 'electrostatica',
-                name: 'Energía Cinética y Conservación',
+                name: 'Energía Cinética',
                 unit: 'Joule (J)',
-                eq: `E<sub>c</sub> = ${f('1', '2')}·m·v² &nbsp;|&nbsp; ΔE<sub>c</sub> + ΔE<sub>pe</sub> = 0`,
-                context: 'Teorema del trabajo y la energía: T<sub>AB</sub> = ΔE<sub>c</sub> y T<sub>AB</sub> = −ΔE<sub>pe</sub> (fuerzas conservativas).'
+                eq: `E<sub>c</sub> = ${f('1', '2')}·m·v²`,
+                context: 'Energía asociada al movimiento de un cuerpo de masa m con rapidez v.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Teorema del Trabajo y la Energía',
+                unit: 'Joule (J)',
+                eq: `T<sub>AB</sub> = ΔE<sub>c</sub> &nbsp;|&nbsp; T<sub>AB</sub> = −ΔE<sub>pe</sub>`,
+                context: 'Relaciona el trabajo neto con la variación de energía cinética y potencial eléctrica.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Principio de Conservación de la Energía',
+                unit: 'Joule (J)',
+                eq: `ΔE<sub>c</sub> + ΔE<sub>pe</sub> = 0`,
+                context: 'Válido cuando actúan únicamente fuerzas conservativas.'
             },
 
             // --- 3. CORRIENTE ELÉCTRICA Y LEYES DE KIRCHHOFF ---
@@ -753,10 +788,17 @@
             },
             {
                 topic: 'magnetismo',
-                name: 'Circulación Magnética y Ley de Ampère',
+                name: 'Circulación Magnética',
                 unit: 'Tesla·metro (T·m)',
-                eq: `C<sub>B</sub> = ∑ B<sub>i</sub>·Δl<sub>i</sub>·cos θ<sub>i</sub> = μ₀·i<sub>n</sub>`,
-                context: 'Válida sobre una trayectoria cerrada; iₙ representa la corriente neta que atraviesa la superficie.'
+                eq: `C<sub>B</sub> = ∑ B<sub>i</sub>·Δl<sub>i</sub>·cos θ<sub>i</sub>`,
+                context: 'Suma de las proyecciones del campo magnético a lo largo de una trayectoria dividida en tramos Δl<sub>i</sub>.'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Ley de Ampère',
+                unit: 'Tesla·metro (T·m)',
+                eq: `C<sub>B(curva cerrada)</sub> = μ₀·i<sub>n</sub>`,
+                context: 'Válida sobre una trayectoria cerrada; i<sub>n</sub> representa la corriente neta que atraviesa la superficie.'
             },
             {
                 topic: 'magnetismo',
@@ -767,38 +809,52 @@
             },
             {
                 topic: 'magnetismo',
-                name: 'Campo magnético de una espira (sentido)',
+                name: 'Campo magnético de una espira',
                 unit: 'Tesla (T)',
                 eq: `Regla de la mano derecha`,
-                context: 'Al curvar los dedos en el sentido de la corriente I, el pulgar señala el sentido del vector <span class="vec">B</span>.'
+                context: 'Cuando los dedos se doblan en la dirección de I, el pulgar derecho apunta en la dirección de <span class="vec">B</span>.'
             },
             {
                 topic: 'magnetismo',
                 name: 'Fuerza magnética sobre carga en movimiento',
                 unit: 'Newton (N)',
                 eq: `F<sub>B</sub> = |q|·v·B·sen θ`,
-                context: 'θ es el ángulo entre <span class="vec">v</span> y <span class="vec">B</span>. Si la carga es negativa, la fuerza sale del dorso de la mano.'
+                context: 'Donde θ es el ángulo entre <span class="vec">v</span> y <span class="vec">B</span>. Si la carga es negativa, sale del dorso de la mano.'
             },
             {
                 topic: 'magnetismo',
-                name: 'Movimiento circular en campo magnético uniforme',
+                name: 'Radio de la trayectoria circular',
                 unit: 'metro (m)',
-                eq: `r = ${f('m·v', '|q|·B')} &nbsp;|&nbsp; τ = ${f('1', 'f')} &nbsp;|&nbsp; ω = ${f('v', 'r')}`,
-                context: 'Válida cuando <span class="vec">v</span> es perpendicular a <span class="vec">B</span> (θ = 90°).'
+                eq: `r = ${f('m·v', '|q|·B')}`,
+                context: 'Radio de curvatura cuando <span class="vec">v</span> es perpendicular a <span class="vec">B</span> (θ = 90°).'
             },
             {
                 topic: 'magnetismo',
-                name: 'Flujo Magnético',
-                unit: 'Weber (Wb)',
-                eq: `Φ<sub>B</sub> = B·S·cos φ`,
-                context: 'φ es el ángulo entre el vector campo magnético <span class="vec">B</span> y el vector área <span class="vec">S</span> (1 Wb = 1 T·m²).'
+                name: 'Período',
+                unit: 'segundo (s)',
+                eq: `τ = ${f('1', 'f')}`,
+                context: 'Tiempo que tarda la partícula en completar una vuelta; f es la frecuencia en Hertz (Hz).'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Velocidad angular',
+                unit: 'radián/segundo (rad/s)',
+                eq: `ω = ${f('v', 'r')}`,
+                context: 'Relaciona la rapidez tangencial v con el radio de giro r.'
             },
             {
                 topic: 'magnetismo',
                 name: 'FEM Inducida (Ley de Faraday-Lenz)',
                 unit: 'Volt (V)',
                 eq: `ℰ = −N·${f('ΔΦ<sub>B</sub>', 'Δt')}`,
-                context: 'N es el número de espiras; el signo menos expresa la oposición al cambio de flujo (Ley de Lenz).'
+                context: 'Donde N es el número de espiras; el signo menos indica oposición al cambio de flujo magnético.'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Flujo Magnético',
+                unit: 'Weber (Wb)',
+                eq: `Φ<sub>B</sub> = B·S·cos φ`,
+                context: 'Donde φ es el ángulo entre el vector <span class="vec">B</span> y el vector <span class="vec">S</span> (1 Wb = 1 T·m²).'
             }
         ];
 
@@ -1244,7 +1300,6 @@
             const eqContainer = document.getElementById('equations-list');
             const constContainer = document.getElementById('constants-grid');
             const prefixesBody = document.getElementById('si-prefixes-tbody');
-            const eqWrapper = eqContainer ? eqContainer.parentElement : null;
             if (!eqContainer || !constContainer) return;
 
             if (currentDataTopic === 'tablas') {
@@ -1259,6 +1314,8 @@
                 } else {
                     eqContainer.innerHTML = filtered.map((item, idx) => {
                         const diagram = !hideUnitsExamMode ? getDiagramForEquation(item.name) : null;
+                        const eqFormatted = formatEquationHTML(item.eq);
+                        const ctxFormatted = formatEquationHTML(item.context);
                         return `
                             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1268,9 +1325,9 @@
                                             : `${item.name}${item.unit ? ` <span class="text-slate-500 font-semibold"> · ${item.unit}</span>` : ''}`
                                         }
                                     </p>
-                                    <span class="font-mono text-sm font-bold text-brand-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 max-w-full overflow-x-auto">${item.eq}</span>
+                                    <span class="font-sans text-sm font-bold text-brand-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 max-w-full overflow-x-auto">${eqFormatted}</span>
                                 </div>
-                                ${hideUnitsExamMode ? '' : `<p class="text-xs text-slate-600 leading-relaxed">${item.context}</p>`}
+                                ${hideUnitsExamMode ? '' : `<p class="text-xs text-slate-600 leading-relaxed">${ctxFormatted}</p>`}
                                 ${diagram ? `
                                     <details class="pt-1">
                                         <summary class="cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg select-none">
