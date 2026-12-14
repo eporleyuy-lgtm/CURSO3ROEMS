@@ -361,7 +361,10 @@
             <span>Llegadas tarde</span>
           </div>
         </div>
-        <button class="btn btn-outline btn-block" onclick="cerrarSesion()">Cerrar sesión</button>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
+          <button class="btn btn-primary" onclick="refrescarEstadoAlumno()">🔄 Actualizar notas</button>
+          <button class="btn btn-outline" onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
       </div>
 
       <div class="cards-grid">
@@ -465,6 +468,8 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec';
+  const STORAGE_SESION_KEY = 'aula_3ro_sesion_v1';
+  const STORAGE_TAB_KEY = 'aula_3ro_tab_v1';
 
   let datosPublicos = { curso: [], datosSI: [], avisos: [], foro: [], modoSinUnidades: false };
   let sesionActual = null;
@@ -489,6 +494,70 @@
     aplicarTamanoLetra();
   }
 
+  function guardarSesionLocal(ci, pin, data) {
+    try {
+      localStorage.setItem(STORAGE_SESION_KEY, JSON.stringify({ ci, pin, data }));
+    } catch (e) {}
+  }
+
+  function leerSesionLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SESION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function aplicarSesionEnUI(ci, pin, data, irATabGuardada = false) {
+    if (data.rol === 'docente') {
+      sesionActual = { ...data, ci, pin };
+      document.getElementById('btnDocenteHeader').style.display = 'inline-block';
+      document.getElementById('headerSubtitle').textContent = 'Modo Docente Activo';
+      inicializarPanelDocente();
+      if (irATabGuardada) {
+        const tabGuardada = localStorage.getItem(STORAGE_TAB_KEY) || 'docente';
+        cambiarTab(tabGuardada);
+      } else {
+        cambiarTab('docente');
+      }
+      return;
+    }
+
+    sesionActual = { ...data, ci, pin };
+    renderCurso();
+    mostrarPanelAlumno();
+    if (irATabGuardada) {
+      const tabGuardada = localStorage.getItem(STORAGE_TAB_KEY);
+      if (tabGuardada && tabGuardada !== 'docente') cambiarTab(tabGuardada);
+    }
+  }
+
+  async function restaurarSesionGuardada() {
+    const guardada = leerSesionLocal();
+    if (!guardada || !guardada.ci || !guardada.pin) return;
+
+    // Muestra inmediatamente los datos cacheados si existen para no parpadear
+    if (guardada.data && guardada.data.ok) {
+      aplicarSesionEnUI(guardada.ci, guardada.pin, guardada.data, true);
+    }
+
+    // Refresca en segundo plano desde la planilla para traer notas/devoluciones nuevas
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'login', ci: guardada.ci, pin: guardada.pin })
+      });
+      const fresca = await res.json();
+      if (fresca.ok && !fresca.requiereActivacion) {
+        guardarSesionLocal(guardada.ci, guardada.pin, fresca);
+        aplicarSesionEnUI(guardada.ci, guardada.pin, fresca, false);
+      } else if (!fresca.ok) {
+        localStorage.removeItem(STORAGE_SESION_KEY);
+      }
+    } catch (e) {}
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     aplicarTamanoLetra();
     if ('serviceWorker' in navigator) {
@@ -498,7 +567,9 @@
     const dd = String(hoy.getDate()).padStart(2, '0');
     const mm = String(hoy.getMonth() + 1).padStart(2, '0');
     document.getElementById('docFecha').value = `${dd}/${mm}`;
+
     cargarDatosPublicos();
+    restaurarSesionGuardada();
   });
 
   function cambiarTab(tab) {
@@ -508,6 +579,7 @@
     if (sec) sec.classList.add('active');
     const nav = document.getElementById('nav-' + tab);
     if (nav) nav.classList.add('active');
+    try { localStorage.setItem(STORAGE_TAB_KEY, tab); } catch (e) {}
   }
 
   async function cargarDatosPublicos() {
@@ -691,18 +763,15 @@
       return;
     }
 
-    if (data.rol === 'docente') {
-      sesionActual = { ...data, ci, pin };
-      document.getElementById('btnDocenteHeader').style.display = 'inline-block';
-      document.getElementById('headerSubtitle').textContent = 'Modo Docente Activo';
-      inicializarPanelDocente();
-      cambiarTab('docente');
-      return;
-    }
+    guardarSesionLocal(ci, pin, data);
+    aplicarSesionEnUI(ci, pin, data, false);
+  }
 
-    sesionActual = data;
-    renderCurso(); // Actualiza los enlaces de Curso con los datos del estudiante
-    mostrarPanelAlumno();
+  async function refrescarEstadoAlumno() {
+    if (!sesionActual || sesionActual.rol !== 'estudiante') return;
+    const listaNotas = document.getElementById('listaNotas');
+    listaNotas.innerHTML = '<div class="loader">Actualizando calificaciones...</div>';
+    await restaurarSesionGuardada();
   }
 
   function previsualizarSelfie(event) {
@@ -752,10 +821,9 @@
       msgEl.innerHTML = `<div class="alert alert-err">${data.error}</div>`;
       return;
     }
-    sesionActual = data;
-    renderCurso();
+    guardarSesionLocal(ci, pin, data);
     document.getElementById('viewActivar').style.display = 'none';
-    mostrarPanelAlumno();
+    aplicarSesionEnUI(ci, pin, data, false);
   }
 
   function cancelarActivacion() {
@@ -782,6 +850,8 @@
     if (est.mensajeDocente) {
       msgDoc.style.display = 'block';
       msgDoc.textContent = est.mensajeDocente;
+    } else {
+      msgDoc.style.display = 'none';
     }
 
     document.getElementById('statFaltas').textContent = sesionActual.asistencia.faltas;
@@ -789,7 +859,7 @@
 
     document.getElementById('listaNotas').innerHTML = sesionActual.notas.map(n => `
       <div style="padding:10px 0; border-bottom:1px solid var(--border)">
-        <strong>${n.Titulo_Actividad}</strong> — Nota: <strong>${n.Nota || n.Estado}</strong>
+        <strong>${n.Titulo_Actividad}</strong> — Nota: <strong>${n.Nota !== '' && n.Nota !== undefined ? n.Nota : n.Estado}</strong>
         ${n.Devolucion ? `<p>${n.Devolucion}</p>` : ''}
       </div>
     `).join('') || '<p>Aún no hay calificaciones registradas.</p>';
@@ -803,6 +873,12 @@
 
   function cerrarSesion() {
     sesionActual = null;
+    try {
+      localStorage.removeItem(STORAGE_SESION_KEY);
+      localStorage.removeItem(STORAGE_TAB_KEY);
+    } catch (e) {}
+    document.getElementById('btnDocenteHeader').style.display = 'none';
+    document.getElementById('headerSubtitle').textContent = 'Electromagnetismo · Prof. E. Medeiros';
     renderCurso();
     document.getElementById('viewAlumno').style.display = 'none';
     document.getElementById('viewLogin').style.display = 'block';
@@ -836,6 +912,7 @@
       if (data.ok) {
         msgEl.innerHTML = '<div class="alert alert-ok">✅ ¡Entrega subida con éxito!</div>';
         document.getElementById('inputArchivoEntrega').value = '';
+        restaurarSesionGuardada();
       } else {
         msgEl.innerHTML = `<div class="alert alert-err">${data.error}</div>`;
       }
