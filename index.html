@@ -539,18 +539,27 @@
         // =========================================================================
         const API_URL = 'https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec';
 
-        // Formatea fechas ISO (ej: 2026-12-12T03:00:00.000Z) a formato limpio dd/mm/aaaa
+        // Formatea fechas al estilo original del diseño: "Vie 19/06"
         function formatCleanDate(raw) {
             if (!raw) return '';
             const str = String(raw).trim();
-            if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
-                const d = new Date(str);
-                if (!isNaN(d.getTime())) {
-                    const dd = String(d.getDate()).padStart(2, '0');
-                    const mm = String(d.getMonth() + 1).padStart(2, '0');
-                    const yyyy = d.getFullYear();
-                    return `${dd}/${mm}/${yyyy}`;
-                }
+            const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+            let d = null;
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+                // Evita desfase horario tomando año, mes y día directo si viene YYYY-MM-DD
+                const m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                if (m) d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            } else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(str)) {
+                const [dd, mm, yyyy] = str.split('/').map(Number);
+                d = new Date(yyyy, mm - 1, dd);
+            }
+
+            if (d && !isNaN(d.getTime())) {
+                const diaSem = dias[d.getDay()];
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                return `${diaSem} ${dd}/${mm}`;
             }
             return str;
         }
