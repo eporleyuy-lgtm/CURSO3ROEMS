@@ -255,6 +255,7 @@
     .alert { padding: 12px 14px; border-radius: 12px; font-size: 0.94rem; margin-bottom: 12px; font-weight: 600; }
     .alert-err { background: #fee2e2; color: #991b1b; }
     .alert-ok  { background: #dcfce7; color: #166534; }
+    .alert-info { background: #e0f2fe; color: #075985; }
   </style>
 </head>
 <body>
@@ -280,6 +281,7 @@
 <main>
   <!-- 1. CURSO -->
   <section id="sec-curso" class="section active">
+    <div id="bannerSesionCurso" class="alert alert-info" style="display:none"></div>
     <div class="pills" id="mesesPills"></div>
     <div id="cursoLista" class="cards-grid"><div class="loader">Cargando contenidos del curso...</div></div>
   </section>
@@ -466,6 +468,7 @@
 
   let datosPublicos = { curso: [], datosSI: [], avisos: [], foro: [], modoSinUnidades: false };
   let sesionActual = null;
+  let mesActualSeleccionado = '';
   let selfieBase64Comprimida = '';
   let marcasAsistencia = {};
 
@@ -523,9 +526,46 @@
     }
   }
 
+  // Construye el enlace con los datos del estudiante y compañeros si inició sesión
+  function construirEnlaceConSesion(urlBase, item) {
+    if (!urlBase) return '';
+    if (!sesionActual || sesionActual.rol !== 'estudiante') return urlBase;
+
+    try {
+      const url = new URL(urlBase, window.location.href);
+      const est = sesionActual.estudiante;
+      url.searchParams.set('ci', est.ci);
+      url.searchParams.set('nombre', est.nombre);
+      url.searchParams.set('grupo', est.grupo);
+      if (item.ID) url.searchParams.set('tarea', item.ID);
+      url.searchParams.set('api', API_URL);
+
+      // Lista compacta de compañeros del grupo: "ci:Nombre|ci:Nombre"
+      if (Array.isArray(sesionActual.companeros) && sesionActual.companeros.length > 0) {
+        const listaComp = sesionActual.companeros
+          .map(c => `${c.ci}:${c.nombre}`)
+          .join('|');
+        url.searchParams.set('companeros', listaComp);
+      }
+      return url.toString();
+    } catch (e) {
+      return urlBase;
+    }
+  }
+
   function renderCurso(mesSeleccionado) {
     const meses = [...new Set(datosPublicos.curso.map(c => c.Mes))];
-    const activo = mesSeleccionado || meses[0] || '';
+    const activo = mesSeleccionado || mesActualSeleccionado || meses[0] || '';
+    mesActualSeleccionado = activo;
+
+    const banner = document.getElementById('bannerSesionCurso');
+    if (sesionActual && sesionActual.rol === 'estudiante') {
+      banner.style.display = 'block';
+      banner.innerHTML = `✅ Conectado como <strong>${sesionActual.estudiante.nombre}</strong> (${sesionActual.estudiante.grupo}). Al abrir simuladores o formularios tus datos se cargan solos.`;
+    } else {
+      banner.style.display = 'none';
+    }
+
     document.getElementById('mesesPills').innerHTML = meses.map(m =>
       `<button class="pill ${m === activo ? 'active' : ''}" onclick="renderCurso('${m}')">${m}</button>`
     ).join('');
@@ -539,13 +579,14 @@
 
     listaEl.innerHTML = items.map(item => {
       const tagClass = item.Tipo === 'laboratorio' ? 'lab' : (item.Tipo === 'evaluacion' ? 'eval' : '');
+      const hrefFinal = construirEnlaceConSesion(item.Enlace, item);
       return `
         <div class="card">
           <span class="tag ${tagClass}">${item.Tipo} · ${item.Tema}</span>
           <h3>${item.Titulo}</h3>
           <p>${item.Descripcion}</p>
           ${item.Vence ? `<p style="margin-top:6px;color:#b45309;font-weight:700">⏳ Vence: ${item.Vence}</p>` : ''}
-          ${item.Enlace ? `<div class="card-footer"><a href="${item.Enlace}" target="_blank" class="btn btn-primary btn-block">Abrir recurso</a></div>` : ''}
+          ${hrefFinal ? `<div class="card-footer"><a href="${hrefFinal}" target="_blank" class="btn btn-primary btn-block">Abrir recurso</a></div>` : ''}
         </div>
       `;
     }).join('');
@@ -660,6 +701,7 @@
     }
 
     sesionActual = data;
+    renderCurso(); // Actualiza los enlaces de Curso con los datos del estudiante
     mostrarPanelAlumno();
   }
 
@@ -711,6 +753,7 @@
       return;
     }
     sesionActual = data;
+    renderCurso();
     document.getElementById('viewActivar').style.display = 'none';
     mostrarPanelAlumno();
   }
@@ -760,6 +803,7 @@
 
   function cerrarSesion() {
     sesionActual = null;
+    renderCurso();
     document.getElementById('viewAlumno').style.display = 'none';
     document.getElementById('viewLogin').style.display = 'block';
     document.getElementById('inputPIN').value = '';
