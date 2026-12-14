@@ -196,7 +196,7 @@
             <!-- ========================================== -->
             <section id="tab-formulas" class="hidden space-y-3.5">
 
-                <!-- Simulador del interruptor docente desde Google Sheets -->
+                <!-- Interruptor docente desde Google Sheets -->
                 <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
@@ -204,8 +204,8 @@
                                 Control Docente (Drive)
                             </span>
                         </div>
-                        <p class="text-xs font-bold mt-1">Modo Escrito: Ocultar unidades</p>
-                        <p class="text-[11px] text-slate-300 truncate">Permite consultar ecuaciones sin mostrar unidades SI.</p>
+                        <p class="text-xs font-bold mt-1">Modo Escrito: Solo símbolos</p>
+                        <p class="text-[11px] text-slate-300 truncate">Oculta títulos, contexto y unidades SI para interpretar.</p>
                     </div>
                     <button id="toggle-units-btn" onclick="toggleExamUnitsMode()"
                         class="shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 border border-white/20 text-white transition">
@@ -213,9 +213,9 @@
                     </button>
                 </div>
 
-                <!-- Banner visible solo cuando el docente oculta las unidades -->
+                <!-- Banner visible solo cuando el docente activa el modo escrito -->
                 <div id="exam-units-banner" class="hidden bg-amber-50 border-l-4 border-amber-500 rounded-xl p-3 text-xs text-amber-900 font-semibold">
-                    🔒 Modo Evaluación activo: las unidades del SI fueron ocultadas por el docente.
+                    🔒 Modo Evaluación activo: títulos, descripciones y unidades del SI ocultos por el docente.
                 </div>
 
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
@@ -257,7 +257,7 @@
                     <div id="constants-grid" class="grid grid-cols-2 gap-2 text-[11px]"></div>
                 </div>
 
-                <!-- Conversor rápido de prefijos SI (se oculta automáticamente en modo escrito sin unidades) -->
+                <!-- Conversor rápido de prefijos SI (se oculta automáticamente en modo escrito) -->
                 <div id="si-converter-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Conversor de Prefijos SI</h3>
                     <div class="flex gap-2">
@@ -539,7 +539,7 @@
         // =========================================================================
         const API_URL = 'https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec';
 
-        // Formatea fechas al estilo original del diseño: "Vie 19/06"
+        // Formatea fechas al estilo original del diseño: "Sáb 12/12" (soporta 12/12/26, 12/12/2026 e ISO)
         function formatCleanDate(raw) {
             if (!raw) return '';
             const str = String(raw).trim();
@@ -547,12 +547,12 @@
 
             let d = null;
             if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-                // Evita desfase horario tomando año, mes y día directo si viene YYYY-MM-DD
                 const m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
                 if (m) d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-            } else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(str)) {
-                const [dd, mm, yyyy] = str.split('/').map(Number);
-                d = new Date(yyyy, mm - 1, dd);
+            } else if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(str)) {
+                const parts = str.split('/').map(Number);
+                const yyyy = parts[2] < 100 ? 2000 + parts[2] : parts[2];
+                d = new Date(yyyy, parts[1] - 1, parts[0]);
             }
 
             if (d && !isNaN(d.getTime())) {
@@ -751,12 +751,12 @@
         ];
 
         const physicsConstants = [
-            { label: 'Carga elemental (<em>e</em>)', value: '1,60 × 10⁻¹⁹', unit: 'C' },
-            { label: 'Constante eléctrica (<em>k</em>₀)', value: '9,0 × 10⁹', unit: 'N·m²/C²' },
-            { label: 'Permitividad del vacío (ε₀)', value: '8,85 × 10⁻¹²', unit: 'C²/(N·m²)' },
-            { label: 'Permeabilidad (μ₀)', value: '4π × 10⁻⁷', unit: 'T·m/A' },
-            { label: 'Masa del electrón (<em>m</em>ₑ)', value: '9,11 × 10⁻³¹', unit: 'kg' },
-            { label: 'Masa del protón (<em>m</em><sub>p</sub>)', value: '1,67 × 10⁻²⁷', unit: 'kg' }
+            { symbol: '<em>e</em>', label: 'Carga elemental (<em>e</em>)', value: '1,60 × 10⁻¹⁹', unit: 'C' },
+            { symbol: '<em>k</em>₀', label: 'Constante eléctrica (<em>k</em>₀)', value: '9,0 × 10⁹', unit: 'N·m²/C²' },
+            { symbol: 'ε₀', label: 'Permitividad del vacío (ε₀)', value: '8,85 × 10⁻¹²', unit: 'C²/(N·m²)' },
+            { symbol: 'μ₀', label: 'Permeabilidad (μ₀)', value: '4π × 10⁻⁷', unit: 'T·m/A' },
+            { symbol: '<em>m</em>ₑ', label: 'Masa del electrón (<em>m</em>ₑ)', value: '9,11 × 10⁻³¹', unit: 'kg' },
+            { symbol: '<em>m</em><sub>p</sub>', label: 'Masa del protón (<em>m</em><sub>p</sub>)', value: '1,67 × 10⁻²⁷', unit: 'kg' }
         ];
 
         // Respaldo demo local por si se abre sin conexión
@@ -820,7 +820,6 @@
                 // 1. Curso (agrupa filas visibles de la hoja Curso en acordeones por mes)
                 const rawCurso = data.curso || data.Curso || [];
                 if (Array.isArray(rawCurso) && rawCurso.length > 0) {
-                    const monthOrder = ['marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
                     const grouped = {};
                     const orderKeys = [];
 
@@ -911,7 +910,7 @@
                             name: String(r.Magnitud || r.Nombre || r.name || '').trim(),
                             unit: String(r.Unidad_SI || r.Unidad || r.unit || '').trim(),
                             eq: String(r.Ecuacion || r.Modelo || r.eq || '').trim(),
-                            context: String(r.Validez || r.Contexto || r.context || '').trim()
+                            context: String(r.Validez || r.Contexto_Validez || r.Contexto || r.context || '').trim()
                         };
                     }).filter(x => x.name && x.eq);
 
@@ -930,7 +929,7 @@
                             return vis !== 'NO' && vis !== 'FALSE';
                         })
                         .map((a, idx) => ({
-                            badge: String(a.Titulo || a.Categoria || (idx === 0 ? 'Aviso vigente' : 'Recordatorio')).trim(),
+                            badge: String(a.Etiqueta || a.Titulo || a.Categoria || (idx === 0 ? 'Aviso vigente' : 'Recordatorio')).trim(),
                             date: formatCleanDate(a.Fecha || a.fecha || 'Vigente'),
                             text: String(a.Mensaje || a.Texto || a.Aviso || '').trim(),
                             highlight: idx === 0
@@ -996,7 +995,6 @@
                 companeros: rawPayload.companeros || st.companeros || []
             };
 
-            // Asistencia real desde planilla
             const rawAtt = rawPayload.asistencia || rawPayload.attendance || [];
             if (Array.isArray(rawAtt) && rawAtt.length > 0) {
                 studentState.attendance = rawAtt.map(a => ({
@@ -1006,7 +1004,6 @@
                 }));
             }
 
-            // Notas y entregas reales desde planilla
             const rawTasks = rawPayload.notas || rawPayload.entregas || rawPayload.tasks || [];
             if (Array.isArray(rawTasks) && rawTasks.length > 0) {
                 studentState.tasks = rawTasks.map((t, i) => {
@@ -1294,7 +1291,7 @@
         }
 
         // =========================================================================
-        // 5. DATOS, ECUACIONES POR TEMA, MODO ESCRITO (SIN UNIDADES) Y CONVERSOR SI
+        // 5. DATOS, ECUACIONES POR TEMA, MODO ESCRITO (SOLO SÍMBOLOS) Y CONVERSOR SI
         // =========================================================================
         function setDataTopicFilter(topic) {
             currentDataTopic = topic;
@@ -1329,7 +1326,7 @@
         function toggleExamUnitsMode() {
             hideUnitsExamMode = !hideUnitsExamMode;
             syncUnitsModeUI();
-            showToast(hideUnitsExamMode ? '🔒 Unidades SI ocultadas para evaluación' : '🔓 Unidades SI visibles nuevamente');
+            showToast(hideUnitsExamMode ? '🔒 Modo Escrito: solo símbolos y ecuaciones' : '🔓 Títulos y unidades SI visibles nuevamente');
         }
 
         function renderPhysicsData() {
@@ -1341,25 +1338,24 @@
                 ? physicsDataItems
                 : physicsDataItems.filter(item => item.topic === currentDataTopic);
 
-            eqContainer.innerHTML = filtered.map(item => `
+            eqContainer.innerHTML = filtered.map((item, idx) => `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                     <div class="flex items-center justify-between gap-2">
                         <p class="font-bold text-slate-900">
-                            ${item.name}
                             ${hideUnitsExamMode
-                                ? `<span class="text-[10px] font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded ml-1">[unidad oculta]</span>`
-                                : `<span class="text-slate-500 font-semibold"> · ${item.unit}</span>`
+                                ? `<span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md">Expresión ${idx + 1}</span>`
+                                : `${item.name} <span class="text-slate-500 font-semibold"> · ${item.unit}</span>`
                             }
                         </p>
                         <span class="font-mono font-bold text-brand-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">${item.eq}</span>
                     </div>
-                    <p class="text-[11px] text-slate-500">${item.context}</p>
+                    ${hideUnitsExamMode ? '' : `<p class="text-[11px] text-slate-500">${item.context}</p>`}
                 </div>
             `).join('');
 
             constContainer.innerHTML = physicsConstants.map(c => `
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <span class="text-slate-500 block">${c.label}</span>
+                    <span class="text-slate-500 block font-semibold">${hideUnitsExamMode ? c.symbol : c.label}</span>
                     <span class="font-mono font-bold text-slate-900">
                         ${c.value} ${hideUnitsExamMode ? '<span class="text-amber-700 text-[10px]">[SI]</span>' : c.unit}
                     </span>
