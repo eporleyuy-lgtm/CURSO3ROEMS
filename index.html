@@ -55,6 +55,24 @@
             font-weight: 700;
             line-height: 1;
         }
+
+        /* Fracciones limpias y compactas en pantalla de celular */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            line-height: 1.1;
+            font-size: 0.92em;
+        }
+        .frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px 1px 3px;
+        }
+        .frac > span:last-child {
+            padding: 1px 3px 0 3px;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900 min-h-screen flex flex-col">
@@ -158,12 +176,12 @@
 
                 <!-- Aviso visible solo cuando el docente activó I1 = SÍ en Datos_SI -->
                 <div id="exam-units-banner" class="hidden bg-amber-50 border-l-4 border-amber-500 rounded-xl p-3.5 text-xs text-amber-950 font-semibold leading-relaxed">
-                    🔒 Modo Evaluación activo: títulos, condiciones de validez y unidades del SI ocultos por el docente.
+                    🔒 Modo Evaluación activo: títulos, condiciones de validez, esquemas y unidades del SI ocultos por el docente.
                 </div>
 
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <h2 class="text-sm font-extrabold text-slate-900">Modelos y Ecuaciones por Tema</h2>
+                        <h2 class="text-sm font-extrabold text-slate-900">Modelos y Ecuaciones por Eje</h2>
                         <span id="datos-si-badge" class="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">Contexto físico</span>
                     </div>
 
@@ -173,21 +191,25 @@
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-bold bg-brand-600 text-white transition">
                             Todos
                         </button>
+                        <button onclick="setDataTopicFilter('cinematica')" data-datatopic="cinematica"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Cinemática
+                        </button>
                         <button onclick="setDataTopicFilter('electrostatica')" data-datatopic="electrostatica"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                             Electrostática
                         </button>
                         <button onclick="setDataTopicFilter('circuitos')" data-datatopic="circuitos"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                            Circuitos
+                            Corriente y Circuitos
                         </button>
                         <button onclick="setDataTopicFilter('magnetismo')" data-datatopic="magnetismo"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                             Magnetismo
                         </button>
-                        <button onclick="setDataTopicFilter('induccion')" data-datatopic="induccion"
+                        <button onclick="setDataTopicFilter('tablas')" data-datatopic="tablas"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                            Inducción
+                            Constantes y Prefijos
                         </button>
                     </div>
 
@@ -195,9 +217,31 @@
                 </div>
 
                 <!-- Constantes físicas de referencia -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                <div id="constants-section-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Constantes Físicas de Referencia</h3>
                     <div id="constants-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+                </div>
+
+                <!-- Tabla de Prefijos del Sistema Internacional -->
+                <div id="prefixes-table-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                    <details>
+                        <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-slate-600 select-none">
+                            <span>Tabla de Prefijos del Sistema Internacional</span>
+                            <span class="text-brand-600 font-bold text-[11px] bg-brand-50 px-2.5 py-1 rounded-lg">Ver tabla ▾</span>
+                        </summary>
+                        <div class="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 text-slate-700 font-extrabold">
+                                    <tr>
+                                        <th class="px-3 py-2">Potencia</th>
+                                        <th class="px-3 py-2">Prefijo</th>
+                                        <th class="px-3 py-2 text-right">Abreviatura</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="si-prefixes-tbody" class="divide-y divide-slate-200 font-medium text-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- Conversor rápido de prefijos SI (se oculta en Modo Escrito) -->
@@ -208,11 +252,14 @@
                             class="w-28 min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-bold text-slate-900">
                         <select id="conv-prefix" onchange="convertSI()"
                             class="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-700">
+                            <option value="1e-12">pico (p) · 10⁻¹²</option>
                             <option value="1e-9">nano (n) · 10⁻⁹</option>
                             <option value="1e-6" selected>micro (μ) · 10⁻⁶</option>
                             <option value="1e-3">mili (m) · 10⁻³</option>
+                            <option value="1e-2">centi (c) · 10⁻²</option>
                             <option value="1e3">kilo (k) · 10³</option>
                             <option value="1e6">mega (M) · 10⁶</option>
+                            <option value="1e9">giga (G) · 10⁹</option>
                         </select>
                     </div>
                     <div class="bg-brand-50 border border-brand-100 rounded-xl p-3 text-xs font-mono font-bold text-brand-900" id="conv-result">
@@ -551,15 +598,256 @@
         let hideUnitsExamMode = false;
         let announcementsList = [];
         let forumPosts = [];
-        let physicsDataItems = [];
+
+        // Helper para fracciones limpias en pantalla móvil
+        const f = (num, den) => `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
+
+        // Catálogo base completo (Cinemática, Electrostática, Corriente y Circuitos + Kirchhoff, Magnetismo y Faraday)
+        const defaultPhysicsDataItems = [
+            // --- 1. CINEMÁTICA ---
+            {
+                topic: 'cinematica',
+                name: 'Posición en MRUA',
+                unit: 'metro (m)',
+                eq: `Δx = v₀·t + ${f('1', '2')}·a·t²`,
+                context: 'Movimiento Rectilíneo Uniformemente Variado (aceleración constante).'
+            },
+            {
+                topic: 'cinematica',
+                name: 'Velocidad en MRUA',
+                unit: 'metro/segundo (m/s)',
+                eq: `v<sub>f</sub> = v₀ + a·t`,
+                context: 'Relaciona velocidad inicial, final y aceleración constante en función del tiempo.'
+            },
+            {
+                topic: 'cinematica',
+                name: 'Ecuación de Torricelli (MRUA)',
+                unit: 'metro (m)',
+                eq: `Δx = ${f('v<sub>f</sub>² − v₀²', '2·a')}`,
+                context: 'Válida para MRUA cuando no interviene explícitamente el intervalo de tiempo.'
+            },
+
+            // --- 2. ELECTROSTÁTICA ---
+            {
+                topic: 'electrostatica',
+                name: 'Ley de Coulomb',
+                unit: 'Newton (N)',
+                eq: `F<sub>e</sub> = k<sub>e</sub>·${f('|q₁|·|q₂|', 'r²')}`,
+                context: 'Módulo de la fuerza eléctrica entre dos cargas puntuales en reposo en el vacío o aire.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Campo Eléctrico (definición)',
+                unit: 'Newton/Coulomb (N/C)',
+                eq: `<span class="vec">E</span> = ${f('<span class="vec">F</span><sub>e</sub>', 'q')}`,
+                context: 'Fuerza eléctrica por unidad de carga de prueba positiva ubicada en ese punto.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Campo Eléctrico de una carga puntual',
+                unit: 'Newton/Coulomb (N/C)',
+                eq: `E = ${f('k<sub>e</sub>·|q|', 'r²')}`,
+                context: 'Módulo del campo radial creado por una carga puntual a distancia r.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Flujo Eléctrico',
+                unit: 'Newton·metro²/Coulomb (N·m²/C)',
+                eq: `Φ<sub>E</sub> = E·S·cos φ`,
+                context: 'Para un campo uniforme sobre una superficie plana S; φ es el ángulo entre <span class="vec">E</span> y el vector normal <span class="vec">S</span>.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Ley de Gauss (Campo Eléctrico)',
+                unit: 'Newton·metro²/Coulomb (N·m²/C)',
+                eq: `Φ<sub>E</sub> = ${f('q<sub>enc</sub>', 'ε₀')}`,
+                context: 'El flujo neto a través de una superficie gaussiana cerrada depende solo de la carga neta encerrada.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Campo Eléctrico de un plano cargado',
+                unit: 'Newton/Coulomb (N/C)',
+                eq: `E = ${f('σ', '2·ε₀')}`,
+                context: 'Campo uniforme cerca de un plano infinito con densidad superficial σ = q / A (Coulomb/metro²).'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Trabajo mecánico y trabajo eléctrico',
+                unit: 'Joule (J)',
+                eq: `T<sub>AB</sub> = q·E·Δx·cos α`,
+                context: 'En campo eléctrico uniforme; debe incluirse el signo de la carga q. General: T<sub>AB</sub> = F·Δx·cos α.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Diferencia de Potencial Eléctrico',
+                unit: 'Volt (V)',
+                eq: `ΔV<sub>AB</sub> = ${f('T<sub>AB</sub>', 'q')} = −E·Δx·cos α`,
+                context: 'Trabajo por unidad de carga; en campo uniforme relaciona diferencia de potencial y desplazamiento.'
+            },
+            {
+                topic: 'electrostatica',
+                name: 'Energía Cinética y Conservación',
+                unit: 'Joule (J)',
+                eq: `E<sub>c</sub> = ${f('1', '2')}·m·v² &nbsp;|&nbsp; ΔE<sub>c</sub> + ΔE<sub>pe</sub> = 0`,
+                context: 'Teorema del trabajo y la energía: T<sub>AB</sub> = ΔE<sub>c</sub> y T<sub>AB</sub> = −ΔE<sub>pe</sub> (fuerzas conservativas).'
+            },
+
+            // --- 3. CORRIENTE ELÉCTRICA Y LEYES DE KIRCHHOFF ---
+            {
+                topic: 'circuitos',
+                name: 'Intensidad de corriente eléctrica',
+                unit: 'Ampere (A)',
+                eq: `I = ${f('Δq', 'Δt')}`,
+                context: 'Carga neta que atraviesa una sección transversal del conductor por unidad de tiempo (1 A = 1 C/s).'
+            },
+            {
+                topic: 'circuitos',
+                name: 'Ley de Ohm y Resistencia eléctrica',
+                unit: 'Ohm (Ω)',
+                eq: `R = ${f('ΔV', 'I')} = ${f('ℰ', 'I')}`,
+                context: 'Para conductores óhmicos a temperatura constante; 1 Ohm = 1 Volt/Ampere.'
+            },
+            {
+                topic: 'circuitos',
+                name: 'Resistividad de un conductor (Ley de Pouillet)',
+                unit: 'Ohm (Ω)',
+                eq: `R = ρ·${f('L', 'S')}`,
+                context: 'Depende del material (ρ en Ω·metro), su longitud L (metro) y el área de su sección S (metro²).'
+            },
+            {
+                topic: 'circuitos',
+                name: 'Potencia eléctrica y Efecto Joule',
+                unit: 'Watt (W)',
+                eq: `P = ΔV·I = I²·R`,
+                context: 'Rapidez de transferencia de energía eléctrica; en un resistor se disipa como calor (E = P·Δt).'
+            },
+            {
+                topic: 'circuitos',
+                name: '1.ª Ley de Kirchhoff (Regla de los Nodos)',
+                unit: 'Ampere (A)',
+                eq: `∑ I<sub>entran</sub> = ∑ I<sub>salen</sub>`,
+                context: 'Principio de conservación de la carga eléctrica en cualquier nodo o bifurcación del circuito.'
+            },
+            {
+                topic: 'circuitos',
+                name: '2.ª Ley de Kirchhoff (Regla de las Mallas)',
+                unit: 'Volt (V)',
+                eq: `∑ ΔV = 0`,
+                context: 'Principio de conservación de la energía: la suma algebraica de diferencias de potencial en una malla cerrada es nula.'
+            },
+            {
+                topic: 'circuitos',
+                name: 'Asociación de resistores (Serie y Paralelo)',
+                unit: 'Ohm (Ω)',
+                eq: `R<sub>s</sub> = R₁ + R₂ &nbsp;|&nbsp; ${f('1', 'R<sub>p</sub>')} = ${f('1', 'R₁')} + ${f('1', 'R₂')}`,
+                context: 'En serie comparten la misma corriente I; en paralelo comparten la misma diferencia de potencial ΔV.'
+            },
+
+            // --- 4. MAGNETISMO E INDUCCIÓN ---
+            {
+                topic: 'magnetismo',
+                name: 'Ley de Gauss para el Campo Magnético',
+                unit: 'Weber (Wb)',
+                eq: `Φ<sub>B</sub> = 0`,
+                context: 'El flujo magnético neto a través de cualquier superficie cerrada es nulo (no existen monopolos magnéticos).'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Circulación Magnética y Ley de Ampère',
+                unit: 'Tesla·metro (T·m)',
+                eq: `C<sub>B</sub> = ∑ B<sub>i</sub>·Δl<sub>i</sub>·cos θ<sub>i</sub> = μ₀·i<sub>n</sub>`,
+                context: 'Válida sobre una trayectoria cerrada; iₙ representa la corriente neta que atraviesa la superficie.'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Campo magnético de un conductor rectilíneo',
+                unit: 'Tesla (T)',
+                eq: `B = ${f('2,0 × 10⁻⁷ · I', 'r')}`,
+                context: 'Conductor recto muy largo en el vacío/aire a distancia perpendicular r (metro).'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Campo magnético de una espira (sentido)',
+                unit: 'Tesla (T)',
+                eq: `Regla de la mano derecha`,
+                context: 'Al curvar los dedos en el sentido de la corriente I, el pulgar señala el sentido del vector <span class="vec">B</span>.'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Fuerza magnética sobre carga en movimiento',
+                unit: 'Newton (N)',
+                eq: `F<sub>B</sub> = |q|·v·B·sen θ`,
+                context: 'θ es el ángulo entre <span class="vec">v</span> y <span class="vec">B</span>. Si la carga es negativa, la fuerza sale del dorso de la mano.'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Movimiento circular en campo magnético uniforme',
+                unit: 'metro (m)',
+                eq: `r = ${f('m·v', '|q|·B')} &nbsp;|&nbsp; τ = ${f('1', 'f')} &nbsp;|&nbsp; ω = ${f('v', 'r')}`,
+                context: 'Válida cuando <span class="vec">v</span> es perpendicular a <span class="vec">B</span> (θ = 90°).'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'Flujo Magnético',
+                unit: 'Weber (Wb)',
+                eq: `Φ<sub>B</sub> = B·S·cos φ`,
+                context: 'φ es el ángulo entre el vector campo magnético <span class="vec">B</span> y el vector área <span class="vec">S</span> (1 Wb = 1 T·m²).'
+            },
+            {
+                topic: 'magnetismo',
+                name: 'FEM Inducida (Ley de Faraday-Lenz)',
+                unit: 'Volt (V)',
+                eq: `ℰ = −N·${f('ΔΦ<sub>B</sub>', 'Δt')}`,
+                context: 'N es el número de espiras; el signo menos expresa la oposición al cambio de flujo (Ley de Lenz).'
+            }
+        ];
+
+        // Esquemas locales (en minúsculas dentro de img/) vinculados por palabras clave del título
+        function getDiagramForEquation(name) {
+            const n = String(name || '').toLowerCase();
+            if (n.includes('ampère') || n.includes('ampere') || n.includes('circulación')) {
+                return { src: 'img/reglamdcirculacion.jpg', caption: 'Trayectoria cerrada de Ampère y corriente neta (regla de la mano derecha).' };
+            }
+            if (n.includes('conductor rectilíneo') || n.includes('conductor rectilineo')) {
+                return { src: 'img/regladelamanoderecha.jpg', caption: 'Regla de la mano derecha para un conductor rectilíneo con corriente I.' };
+            }
+            if (n.includes('espira')) {
+                return { src: 'img/campomagneticoespira.jpg', caption: 'Sentido de B producido por una espira circular con corriente I.' };
+            }
+            if (n.includes('fuerza magnética') || n.includes('fuerza magnetica')) {
+                return { src: 'img/reglafuerzamagnetica.jpg', caption: 'Regla de la mano derecha para F sobre carga positiva (carga negativa: dorso).' };
+            }
+            return null;
+        }
+
+        let physicsDataItems = [...defaultPhysicsDataItems];
 
         const physicsConstants = [
-            { symbol: '<em>e</em>', label: 'Carga elemental (<em>e</em>)', value: '1,60 × 10⁻¹⁹', unit: 'C' },
-            { symbol: '<em>k</em>₀', label: 'Constante eléctrica (<em>k</em>₀)', value: '9,0 × 10⁹', unit: 'N·m²/C²' },
+            { symbol: '<em>k</em><sub>e</sub>', label: 'Constante de Coulomb (<em>k</em><sub>e</sub>)', value: '9 × 10⁹', unit: 'N·m²/C²' },
             { symbol: 'ε₀', label: 'Permitividad del vacío (ε₀)', value: '8,85 × 10⁻¹²', unit: 'C²/(N·m²)' },
-            { symbol: 'μ₀', label: 'Permeabilidad (μ₀)', value: '4π × 10⁻⁷', unit: 'T·m/A' },
-            { symbol: '<em>m</em>ₑ', label: 'Masa del electrón (<em>m</em>ₑ)', value: '9,11 × 10⁻³¹', unit: 'kg' },
-            { symbol: '<em>m</em><sub>p</sub>', label: 'Masa del protón (<em>m</em><sub>p</sub>)', value: '1,67 × 10⁻²⁷', unit: 'kg' }
+            { symbol: '<em>m</em><sub>e</sub>', label: 'Masa del electrón (<em>m</em><sub>e</sub>)', value: '9,11 × 10⁻³¹', unit: 'kg' },
+            { symbol: '<em>q</em><sub>e</sub>', label: 'Carga del electrón (<em>q</em><sub>e</sub>)', value: '−1,6 × 10⁻¹⁹', unit: 'C' },
+            { symbol: '<em>m</em><sub>p</sub>', label: 'Masa del protón (<em>m</em><sub>p</sub>)', value: '1,67 × 10⁻²⁷', unit: 'kg' },
+            { symbol: '<em>q</em><sub>p</sub>', label: 'Carga del protón (<em>q</em><sub>p</sub>)', value: '1,6 × 10⁻¹⁹', unit: 'C' },
+            { symbol: 'μ₀', label: 'Permeabilidad magnética (μ₀)', value: '4π × 10⁻⁷', unit: 'T·m/A' }
+        ];
+
+        const siPrefixesTable = [
+            { pow: '10⁻¹⁸', name: 'ato-', abbr: 'a' },
+            { pow: '10⁻¹⁵', name: 'femto-', abbr: 'f' },
+            { pow: '10⁻¹²', name: 'pico-', abbr: 'p' },
+            { pow: '10⁻⁹', name: 'nano-', abbr: 'n' },
+            { pow: '10⁻⁶', name: 'micro-', abbr: 'μ' },
+            { pow: '10⁻³', name: 'mili-', abbr: 'm' },
+            { pow: '10⁻²', name: 'centi-', abbr: 'c' },
+            { pow: '10⁻¹', name: 'deci-', abbr: 'd' },
+            { pow: '10¹', name: 'deca-', abbr: 'da' },
+            { pow: '10³', name: 'kilo-', abbr: 'k' },
+            { pow: '10⁶', name: 'mega-', abbr: 'M' },
+            { pow: '10⁹', name: 'giga-', abbr: 'G' },
+            { pow: '10¹²', name: 'tera-', abbr: 'T' },
+            { pow: '10¹⁵', name: 'peta-', abbr: 'P' },
+            { pow: '10¹⁸', name: 'exa-', abbr: 'E' }
         ];
 
         const sessionState = {
@@ -714,9 +1002,9 @@
                 hideUnitsExamMode = (flag === 'SÍ' || flag === 'SI' || flag === 'TRUE' || flag === '1');
                 syncExamModeUI();
 
-                // 3. Datos_SI
+                // 3. Datos_SI (usa filas de Sheets si existen; si está vacía conserva el catálogo completo)
                 const rawDatos = data.datosSI || data.datos_si || data.Datos_SI || [];
-                physicsDataItems = rawDatos
+                const parsedDatos = rawDatos
                     .filter(r => {
                         const vis = String(r.Visible ?? r.visible ?? 'SÍ').trim().toUpperCase();
                         return vis !== 'NO' && vis !== 'FALSE';
@@ -724,10 +1012,10 @@
                     .map(r => {
                         const ejeRaw = String(r.Eje || r.Tema || 'todos').trim().toLowerCase();
                         let topic = 'todos';
-                        if (ejeRaw.includes('electrost')) topic = 'electrostatica';
-                        else if (ejeRaw.includes('circu') || ejeRaw.includes('ohm')) topic = 'circuitos';
-                        else if (ejeRaw.includes('magnet')) topic = 'magnetismo';
-                        else if (ejeRaw.includes('induc') || ejeRaw.includes('faraday')) topic = 'induccion';
+                        if (ejeRaw.includes('cinem') || ejeRaw.includes('mrua')) topic = 'cinematica';
+                        else if (ejeRaw.includes('electrost')) topic = 'electrostatica';
+                        else if (ejeRaw.includes('circu') || ejeRaw.includes('ohm') || ejeRaw.includes('corriente') || ejeRaw.includes('kirch')) topic = 'circuitos';
+                        else if (ejeRaw.includes('magnet') || ejeRaw.includes('induc') || ejeRaw.includes('faraday')) topic = 'magnetismo';
 
                         return {
                             topic,
@@ -738,6 +1026,8 @@
                         };
                     })
                     .filter(x => x.name && x.eq);
+
+                physicsDataItems = parsedDatos.length > 0 ? parsedDatos : [...defaultPhysicsDataItems];
                 renderPhysicsData();
 
                 // 4. Avisos
@@ -911,7 +1201,7 @@
         }
 
         // =========================================================================
-        // 5. DATOS / SI (MODO ESCRITO: OCULTA TÍTULOS, CONTEXTO Y UNIDADES SI)
+        // 5. DATOS / SI (MODO ESCRITO: OCULTA TÍTULOS, CONTEXTO, ESQUEMAS Y UNIDADES SI)
         // =========================================================================
         function setDataTopicFilter(topic) {
             currentDataTopic = topic;
@@ -928,6 +1218,7 @@
             const banner = document.getElementById('exam-units-banner');
             const badge = document.getElementById('datos-si-badge');
             const converter = document.getElementById('si-converter-card');
+            const prefixesCard = document.getElementById('prefixes-table-card');
 
             if (hideUnitsExamMode) {
                 if (banner) banner.classList.remove('hidden');
@@ -936,6 +1227,7 @@
                     badge.className = 'text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full';
                 }
                 if (converter) converter.classList.add('hidden');
+                if (prefixesCard) prefixesCard.classList.add('hidden');
             } else {
                 if (banner) banner.classList.add('hidden');
                 if (badge) {
@@ -943,6 +1235,7 @@
                     badge.className = 'text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full';
                 }
                 if (converter) converter.classList.remove('hidden');
+                if (prefixesCard) prefixesCard.classList.remove('hidden');
             }
             renderPhysicsData();
         }
@@ -950,29 +1243,49 @@
         function renderPhysicsData() {
             const eqContainer = document.getElementById('equations-list');
             const constContainer = document.getElementById('constants-grid');
+            const prefixesBody = document.getElementById('si-prefixes-tbody');
+            const eqWrapper = eqContainer ? eqContainer.parentElement : null;
             if (!eqContainer || !constContainer) return;
 
-            const filtered = currentDataTopic === 'todos'
-                ? physicsDataItems
-                : physicsDataItems.filter(item => item.topic === currentDataTopic);
-
-            if (filtered.length === 0) {
-                eqContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay ecuaciones cargadas para este eje.</p>`;
+            if (currentDataTopic === 'tablas') {
+                eqContainer.innerHTML = `<p class="text-xs text-slate-500 py-1">Mostrando constantes físicas y tabla de prefijos SI debajo.</p>`;
             } else {
-                eqContainer.innerHTML = filtered.map((item, idx) => `
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="font-bold text-slate-900">
-                                ${hideUnitsExamMode
-                                    ? `<span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg">Expresión ${idx + 1}</span>`
-                                    : `${item.name} <span class="text-slate-500 font-semibold"> · ${item.unit}</span>`
-                                }
-                            </p>
-                            <span class="font-mono text-sm font-bold text-brand-700 bg-white px-3 py-1 rounded-lg border border-slate-200 shrink-0">${item.eq}</span>
-                        </div>
-                        ${hideUnitsExamMode ? '' : `<p class="text-xs text-slate-600 leading-relaxed">${item.context}</p>`}
-                    </div>
-                `).join('');
+                const filtered = currentDataTopic === 'todos'
+                    ? physicsDataItems
+                    : physicsDataItems.filter(item => item.topic === currentDataTopic);
+
+                if (filtered.length === 0) {
+                    eqContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay ecuaciones cargadas para este eje.</p>`;
+                } else {
+                    eqContainer.innerHTML = filtered.map((item, idx) => {
+                        const diagram = !hideUnitsExamMode ? getDiagramForEquation(item.name) : null;
+                        return `
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="font-bold text-slate-900">
+                                        ${hideUnitsExamMode
+                                            ? `<span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg">Expresión ${idx + 1}</span>`
+                                            : `${item.name}${item.unit ? ` <span class="text-slate-500 font-semibold"> · ${item.unit}</span>` : ''}`
+                                        }
+                                    </p>
+                                    <span class="font-mono text-sm font-bold text-brand-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 max-w-full overflow-x-auto">${item.eq}</span>
+                                </div>
+                                ${hideUnitsExamMode ? '' : `<p class="text-xs text-slate-600 leading-relaxed">${item.context}</p>`}
+                                ${diagram ? `
+                                    <details class="pt-1">
+                                        <summary class="cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg select-none">
+                                            <span>✋ Ver esquema · Regla de la mano derecha</span>
+                                        </summary>
+                                        <div class="mt-2 bg-white border border-slate-200 rounded-xl p-2.5 text-center space-y-1.5">
+                                            <img src="${diagram.src}" alt="${diagram.caption}" loading="lazy" class="max-h-52 w-auto mx-auto rounded-lg object-contain">
+                                            <p class="text-[11px] text-slate-600 font-medium">${diagram.caption}</p>
+                                        </div>
+                                    </details>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                }
             }
 
             constContainer.innerHTML = physicsConstants.map(c => `
@@ -983,6 +1296,16 @@
                     </span>
                 </div>
             `).join('');
+
+            if (prefixesBody) {
+                prefixesBody.innerHTML = siPrefixesTable.map(p => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-1.5 font-mono font-bold text-brand-700">${p.pow}</td>
+                        <td class="px-3 py-1.5">${p.name}</td>
+                        <td class="px-3 py-1.5 text-right font-mono font-extrabold">${p.abbr}</td>
+                    </tr>
+                `).join('');
+            }
         }
 
         function convertSI() {
@@ -1136,7 +1459,6 @@
                 });
                 const data = await res.json();
 
-                // Si el Apps Script detecta la cédula docente y pide el PIN de inmediato:
                 if (data && !data.ok && String(data.error || '').toLowerCase().includes('docente')) {
                     const ciFormatted = rawCi.length === 8
                         ? `${rawCi[0]}.${rawCi.slice(1, 4)}.${rawCi.slice(4, 7)}-${rawCi[7]}`
@@ -1375,7 +1697,6 @@
             const u = sessionState.user;
             if (groupBadge && u.group) groupBadge.textContent = u.group;
 
-            // Control estricto de visibilidad docente vs alumno
             if (teacherBtn) {
                 teacherBtn.classList.toggle('hidden', !sessionState.isTeacher);
             }
@@ -1410,7 +1731,6 @@
             document.getElementById('progress-percent-label').textContent = `${pct} %`;
             document.getElementById('progress-bar-fill').style.width = `${pct}%`;
 
-            // Resumen de asistencia (F = 1, 1F = 0.5, FJ = 1, T = llegada tarde)
             let totalFaltas = 0;
             let totalTardes = 0;
             sessionState.attendance.forEach(a => {
@@ -1425,7 +1745,6 @@
                 attBtn.textContent = `${totalFaltas} faltas · ${totalTardes} tardes ›`;
             }
 
-            // Lista de calificaciones y entregas
             const tasksList = document.getElementById('student-tasks-list');
             if (sessionState.tasks.length === 0) {
                 tasksList.innerHTML = `<div class="bg-white rounded-2xl p-4 border border-slate-200 text-xs text-slate-500 text-center">Aún no hay calificaciones o entregas registradas.</div>`;
