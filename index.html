@@ -367,7 +367,7 @@
                     </div>
                 </div>
 
-                <!-- PANEL PRIVADO DEL ESTUDIANTE (DESBLOQUEADO) -->
+                <!-- PANEL PRIVADO DEL ESTUDIANTE / DOCENTE (DESBLOQUEADO) -->
                 <div id="student-dashboard" class="hidden space-y-4">
 
                     <!-- Perfil + Cerrar sesión -->
@@ -1135,6 +1135,43 @@
                     body: JSON.stringify({ action: 'login', ci: rawCi })
                 });
                 const data = await res.json();
+
+                // Si el Apps Script detecta la cédula docente y pide el PIN de inmediato:
+                if (data && !data.ok && String(data.error || '').toLowerCase().includes('docente')) {
+                    const ciFormatted = rawCi.length === 8
+                        ? `${rawCi[0]}.${rawCi.slice(1, 4)}.${rawCi.slice(4, 7)}-${rawCi[7]}`
+                        : rawCi;
+
+                    pendingAuthUser = {
+                        isTeacher: true,
+                        user: {
+                            ci: rawCi,
+                            ciFormatted,
+                            name: 'Prof. Ernesto Medeiros',
+                            group: 'Docente',
+                            initials: 'EM',
+                            pin: '',
+                            fotoUrl: '',
+                            personalMsg: '',
+                            progresoPct: 0,
+                            companeros: []
+                        },
+                        attendance: [],
+                        tasks: [],
+                        rosterList: []
+                    };
+
+                    document.getElementById('auth-step-ci').classList.add('hidden');
+                    const roleBadge = document.getElementById('found-role-badge');
+                    roleBadge.textContent = '👨‍🏫 Acceso Docente';
+                    roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full';
+                    document.getElementById('found-student-name').textContent = 'Prof. Ernesto Medeiros';
+                    document.getElementById('found-student-ci').textContent = `CI: ${ciFormatted}`;
+                    document.getElementById('auth-step-pin').classList.remove('hidden');
+                    document.getElementById('login-pin').value = '';
+                    document.getElementById('login-pin').focus();
+                    return;
+                }
 
                 if (!data || !data.ok) {
                     showToast(data?.error || '❌ Documento no registrado en la lista oficial');
