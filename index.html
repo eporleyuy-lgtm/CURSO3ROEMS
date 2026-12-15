@@ -127,22 +127,12 @@
         </header>
 
         <!-- ÁREA PRINCIPAL -->
-        <main id="main-scroll" class="flex-1 px-4 pt-4 pb-28 space-y-4">
+        <main id="main-scroll" class="flex-1 px-4 pt-3.5 pb-28 space-y-3">
 
             <!-- ========================================== -->
             <!-- PESTAÑA 1: CURSO (BITÁCORA MENSUAL)        -->
             <!-- ========================================== -->
-            <section id="tab-curso" class="space-y-3.5">
-
-                <!-- Banner informativo cuando el estudiante inició sesión -->
-                <div id="student-session-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-lg shrink-0">🔗</span>
-                        <p class="text-xs text-emerald-950 font-medium leading-snug">
-                            Sesión activa de <strong id="banner-student-name">Estudiante</strong> (<span id="banner-student-track" class="font-bold">3.º EMS</span>): tus datos y orientación se cargan automáticamente.
-                        </p>
-                    </div>
-                </div>
+            <section id="tab-curso" class="space-y-3">
 
                 <!-- Selector de orientación para visitantes / docente sin filtro fijo -->
                 <div id="visitor-track-bar" class="bg-white border border-slate-200 rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -190,8 +180,8 @@
                     </button>
                 </div>
 
-                <!-- Tarjetas de actividades del mes seleccionado -->
-                <div id="course-cards-container" class="space-y-3">
+                <!-- Tarjetas compactas de actividades del mes seleccionado -->
+                <div id="course-cards-container" class="space-y-2.5">
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-xs text-slate-500">
                         Cargando contenidos del curso desde Google Sheets...
                     </div>
@@ -458,8 +448,8 @@
                 <!-- PANEL PRIVADO DEL ESTUDIANTE / DOCENTE (DESBLOQUEADO) -->
                 <div id="student-dashboard" class="hidden space-y-4">
 
-                    <!-- Perfil + Cerrar sesión -->
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between gap-3">
+                    <!-- Perfil + Actualizar + Cerrar sesión -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3 min-w-0">
                             <img id="student-avatar-img" src="" alt="Foto" class="hidden w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0">
                             <div id="student-initials" class="w-12 h-12 rounded-2xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-base shrink-0">
@@ -470,10 +460,16 @@
                                 <p id="student-meta" class="text-xs text-slate-500 truncate"></p>
                             </div>
                         </div>
-                        <button onclick="handleLogout()"
-                            class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition shrink-0">
-                            Salir
-                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="btn-refresh-student" onclick="refreshStudentData(true)" title="Actualizar calificaciones"
+                                class="min-h-[44px] px-3 rounded-xl text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 transition">
+                                🔄 Actualizar
+                            </button>
+                            <button onclick="handleLogout()"
+                                class="min-h-[44px] px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+                                Salir
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Mensaje personalizado del docente -->
@@ -1171,9 +1167,6 @@
 
                 const mesRaw = String(row.Mes || row.mes || 'General').trim();
                 const mesKey = mesRaw.toLowerCase();
-                const tema = String(row.Tema || row.tema || '').trim();
-                const semana = String(row.Semana || row.semana || '').trim();
-                const preguntaFertil = String(row.Pregunta_Fertil || row.pregunta_fertil || '').trim();
 
                 const tipoRaw = String(row.Tipo || row.tipo || 'material').trim().toLowerCase();
                 const tipo = tipoRaw.includes('lab') || tipoRaw.includes('sim')
@@ -1182,15 +1175,7 @@
                         ? 'evaluacion'
                         : 'material';
 
-                const modRaw = String(row.Modalidad || row.modalidad || '').trim().toLowerCase();
-                const modality = modRaw.includes('pres')
-                    ? 'presencial'
-                    : modRaw.includes('virt')
-                        ? 'virtual'
-                        : '';
-
                 const title = String(row.Titulo || row.titulo || 'Actividad').trim();
-                const meta = String(row.Descripcion || row.descripcion || '').trim();
                 const url = String(row.Enlace || row.URL || row.url || '').trim();
                 const dueDate = formatCleanDate(row.Vence || row.vence || '');
 
@@ -1205,14 +1190,9 @@
 
                 grouped[mesKey].items.push({
                     id: String(row.ID || row.id || `act_${idx + 1}`),
-                    tema,
-                    semana,
-                    preguntaFertil,
                     orientacion,
                     type: tipo,
-                    modality,
                     title,
-                    meta,
                     url,
                     dueDate
                 });
@@ -1330,7 +1310,7 @@
         }
 
         // =========================================================================
-        // 4. RENDERIZADO DE CURSO (PÍLDORAS DE MES + TARJETAS TÁCTILES)
+        // 4. RENDERIZADO DE CURSO (TARJETAS COMPACTAS: TIPO, TÍTULO Y VENCIMIENTO)
         // =========================================================================
         function selectMonth(monthId) {
             selectedMonthId = monthId;
@@ -1391,19 +1371,22 @@
                 const typeStyle = {
                     material: {
                         border: 'border-l-4 border-blue-500',
-                        badge: 'bg-blue-50 text-blue-700',
+                        badge: 'bg-blue-50 text-blue-700 border border-blue-200',
+                        btn: 'bg-blue-600 hover:bg-blue-700',
                         icon: '📄',
                         label: 'Material'
                     },
                     laboratorio: {
                         border: 'border-l-4 border-emerald-500',
-                        badge: 'bg-emerald-50 text-emerald-700',
+                        badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                        btn: 'bg-emerald-600 hover:bg-emerald-700',
                         icon: '🔬',
                         label: 'Lab / Simulador'
                     },
                     evaluacion: {
                         border: 'border-l-4 border-amber-500',
-                        badge: 'bg-amber-50 text-amber-800',
+                        badge: 'bg-amber-50 text-amber-800 border border-amber-200',
+                        btn: 'bg-amber-600 hover:bg-amber-700',
                         icon: '📝',
                         label: 'Evaluación'
                     }
@@ -1413,51 +1396,29 @@
                     ? `<span class="text-[11px] font-extrabold ${item.orientacion === '3CV' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-purple-50 text-purple-800 border border-purple-200'} px-2 py-0.5 rounded-md">${item.orientacion}</span>`
                     : '';
 
-                const modBadge = item.modality === 'presencial'
-                    ? `<span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">🏫 Presencial</span>`
-                    : item.modality === 'virtual'
-                        ? `<span class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md">📲 Virtual</span>`
-                        : '';
-
                 const dueBadge = item.dueDate
-                    ? `<span class="text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md">⏰ ${item.dueDate}</span>`
-                    : '';
-
-                const headerMeta = [item.semana, item.tema].filter(Boolean).join(' · ');
-
-                // Bloque opcional: solo se muestra cuando Pregunta_Fertil tiene texto en la planilla
-                const fertileBlock = item.preguntaFertil
-                    ? `<div class="bg-indigo-50/80 border border-indigo-200/80 rounded-xl px-3 py-2 text-xs text-indigo-950 leading-relaxed">
-                           <span class="font-extrabold text-indigo-800">💡 Pregunta guía:</span> ${item.preguntaFertil}
-                       </div>`
+                    ? `<span class="text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md">⏰ Vence: ${item.dueDate}</span>`
                     : '';
 
                 const finalUrl = buildResourceUrl(item.url, item.title);
 
                 return `
-                    <article class="bg-white rounded-2xl p-4 border border-slate-200 ${typeStyle.border} shadow-xs space-y-2.5">
+                    <article class="bg-white rounded-2xl p-3.5 border border-slate-200 ${typeStyle.border} shadow-xs space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${typeStyle.badge}">
-                                ${typeStyle.icon} ${typeStyle.label}
-                            </span>
-                            <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${typeStyle.badge}">
+                                    ${typeStyle.icon} ${typeStyle.label}
+                                </span>
                                 ${trackBadge}
-                                ${modBadge}
-                                ${dueBadge}
                             </div>
+                            ${dueBadge}
                         </div>
 
-                        <div>
-                            ${headerMeta ? `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${headerMeta}</p>` : ''}
-                            <h3 class="text-sm font-extrabold text-slate-900 mt-0.5">${item.title}</h3>
-                            ${item.meta ? `<p class="text-xs text-slate-600 leading-relaxed mt-1">${item.meta}</p>` : ''}
-                        </div>
-
-                        ${fertileBlock}
+                        <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${item.title}</h3>
 
                         ${finalUrl ? `
                             <a href="${finalUrl}" target="_blank" rel="noopener"
-                                class="w-full min-h-[48px] rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-xs transition">
+                                class="w-full min-h-[44px] rounded-xl ${typeStyle.btn} active:scale-[0.99] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition">
                                 <span>Abrir recurso</span>
                                 <span>↗</span>
                             </a>
@@ -1717,6 +1678,50 @@
             };
         }
 
+        async function refreshStudentData(showFeedback = false) {
+            if (!sessionState.loggedIn || !sessionState.user || !sessionState.user.ci) return;
+            const btn = document.getElementById('btn-refresh-student');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '⏳...';
+            }
+            try {
+                const payload = { action: 'login', ci: sessionState.user.ci };
+                if (sessionState.user.pin) payload.pin = sessionState.user.pin;
+
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data && data.ok) {
+                    const savedPin = sessionState.user.pin;
+                    const mapped = mapBackendPayload(data, sessionState.user.ci);
+                    if (savedPin && !mapped.user.pin) mapped.user.pin = savedPin;
+
+                    sessionState.isTeacher = mapped.isTeacher;
+                    sessionState.user = mapped.user;
+                    sessionState.attendance = mapped.attendance;
+                    sessionState.attendanceSummary = mapped.attendanceSummary || null;
+                    sessionState.tasks = mapped.tasks;
+                    sessionState.rosterList = mapped.rosterList;
+
+                    if (localStorage.getItem('fisica3ems_session_v2')) {
+                        localStorage.setItem('fisica3ems_session_v2', JSON.stringify(mapped));
+                    }
+                    updateSessionUI();
+                    if (showFeedback) showToast('✅ Estado y notas actualizados');
+                }
+            } catch (e) {
+                if (showFeedback) showToast('❌ No se pudo actualizar ahora');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '🔄 Actualizar';
+                }
+            }
+        }
+
         async function checkStudentCI() {
             const rawCi = document.getElementById('login-ci').value.replace(/\D/g, '');
             if (rawCi.length < 7) {
@@ -1958,7 +1963,6 @@
         function updateSessionUI() {
             const loginCard = document.getElementById('student-login-card');
             const dashboard = document.getElementById('student-dashboard');
-            const sessionBanner = document.getElementById('student-session-banner');
             const visitorTrackBar = document.getElementById('visitor-track-bar');
             const teacherBtn = document.getElementById('btn-teacher-roster');
             const groupBadge = document.getElementById('header-group-badge');
@@ -1966,7 +1970,6 @@
             if (!sessionState.loggedIn || !sessionState.user) {
                 loginCard.classList.remove('hidden');
                 dashboard.classList.add('hidden');
-                if (sessionBanner) sessionBanner.classList.add('hidden');
                 if (visitorTrackBar) visitorTrackBar.classList.remove('hidden');
                 if (teacherBtn) teacherBtn.classList.add('hidden');
                 if (groupBadge) groupBadge.textContent = '3.º EMS';
@@ -1986,14 +1989,6 @@
                 visitorTrackBar.classList.toggle('hidden', !sessionState.isTeacher && detected !== 'TODAS');
             }
             setSelectedTrack(detected);
-
-            if (sessionBanner) {
-                sessionBanner.classList.toggle('hidden', sessionState.isTeacher);
-                const bName = document.getElementById('banner-student-name');
-                const bTrack = document.getElementById('banner-student-track');
-                if (bName) bName.textContent = u.name;
-                if (bTrack) bTrack.textContent = detected === '3CV' ? '3.º Ciencias de la Vida' : (detected === '3CT' ? '3.º Ciencia y Tecnología' : u.group);
-            }
 
             loginCard.classList.add('hidden');
             dashboard.classList.remove('hidden');
@@ -2429,6 +2424,11 @@
                 btn.classList.toggle('text-slate-600', !active);
                 btn.classList.toggle('font-medium', !active);
             });
+
+            if (tabName === 'estado' && sessionState.loggedIn && sessionState.user) {
+                refreshStudentData(false);
+            }
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2464,6 +2464,9 @@
 
             updateSessionUI();
             loadPublicDataFromSheets();
+            if (sessionState.loggedIn && sessionState.user) {
+                refreshStudentData(false);
+            }
 
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('sw.js').catch(() => {});
