@@ -500,7 +500,7 @@
                         <span class="text-xl block mb-1">📎</span>
                         <span class="text-xs font-bold text-brand-700 block">Elegir foto del cuaderno o archivo PDF</span>
                         <span id="dashboard-file-label" class="text-[11px] text-slate-500 mt-1 block">Ningún archivo seleccionado</span>
-                        <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleDashboardFileSelect(this)">
+                        <input type="file" accept="image/*,.pdf" multiple class="hidden" onchange="handleDashboardFileSelect(this)">
                     </label>
                     <button id="btn-dashboard-upload" onclick="submitDashboardUpload()"
                         class="w-full min-h-[48px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition">
@@ -1052,7 +1052,7 @@
 
     let pendingAuthUser = null;
     let selfieBase64Data = '';
-    let dashboardSelectedFile = null;
+    let dashboardSelectedFiles = [];
     let isRefreshingState = false;
 
     // =========================================================================
@@ -2108,7 +2108,8 @@
         const opts = [];
         courseMonths.forEach(m => {
             m.items.forEach(it => {
-                if (it.isEntrega) {
+                const modNorm = String(it.modality || '').trim().toLowerCase();
+                if (it.isEntrega && modNorm === 'virtual') {
                     opts.push(`<option value="${it.id}|${it.title}">${m.month} · ${it.title}</option>`);
                 }
             });
@@ -2124,14 +2125,23 @@
     }
 
     function handleDashboardFileSelect(input) {
-        dashboardSelectedFile = input.files && input.files[0] ? input.files[0] : null;
+        const files = input.files ? Array.from(input.files) : [];
+        dashboardSelectedFiles = files.slice(0, 5);
         const lbl = document.getElementById('dashboard-file-label');
-        if (lbl) lbl.textContent = dashboardSelectedFile ? dashboardSelectedFile.name : 'Ningún archivo seleccionado';
+        if (!lbl) return;
+        if (dashboardSelectedFiles.length === 0) {
+            lbl.textContent = 'Ningún archivo seleccionado';
+        } else if (dashboardSelectedFiles.length === 1) {
+            lbl.textContent = dashboardSelectedFiles[0].name;
+        } else {
+            const extra = files.length > 5 ? ` (máx. 5)` : '';
+            lbl.textContent = `${dashboardSelectedFiles.length} archivos seleccionados${extra}: ${dashboardSelectedFiles.map(f => f.name).join(', ')}`;
+        }
     }
 
     async function submitDashboardUpload() {
         if (!sessionState.loggedIn || !sessionState.user) return;
-        if (!dashboardSelectedFile) {
+        if (!dashboardSelectedFiles || dashboardSelectedFiles.length === 0) {
             showToast('📎 Elegí primero una foto o PDF');
             return;
         }
@@ -2141,41 +2151,69 @@
 
         const selVal = document.getElementById('upload-activity-select').value;
         const [actId, actTitle] = selVal.split('|');
+        const uploadedUrls = [];
 
         try {
-            const dataUrl = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(String(reader.result));
-                reader.onerror = reject;
-                reader.readAsDataURL(dashboardSelectedFile);
-            });
+            for (let i = 0; i < dashboardSelectedFiles.length; i++) {
+                const fileObj = dashboardSelectedFiles[i];
+                if (btn) {
+                    btn.textContent = dashboardSelectedFiles.length > 1
+                        ? `Subiendo ${i + 1} de ${dashboardSelectedFiles.length}...`
+                        : 'Subiendo a Drive...';
+                }
 
-            const res = await fetch(API_URL, {
-                method: 'POST',
-                body: JSON.stringify({
-                    action: 'subir_entrega',
-                    ci: sessionState.user.ci,
-                    nombre: sessionState.user.name,
-                    idActividad: actId,
-                    tituloActividad: actTitle,
-                    nombreArchivo: dashboardSelectedFile.name,
-                    archivoBase64: dataUrl
-                })
-            });
-            const data = await res.json();
-            if (!data || !data.ok) {
-                showToast(data?.error || '❌ No se pudo subir el archivo');
-                return;
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result));
+                    reader.onerror = reject;
+                    reader.readAsDataURL(fileObj);
+                });
+
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'subir_entrega',
+                        ci: sessionState.user.ci,
+                        nombre: sessionState.user.name,
+                        idActividad: actId,
+                        tituloActividad: actTitle,
+                        nombreArchivo: fileObj.name,
+                        archivoBase64: dataUrl
+                    })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    showToast(data?.error || `❌ Error al subir "${fileObj.name}"`);
+                    return;
+                }
+                if (data.url) uploadedUrls.push(data.url);
             }
 
-            sessionState.tasks.unshift({
-                Titulo_Actividad: actTitle,
-                Modalidad: 'virtual',
-                Estado: 'En revisión',
-                Nota: '',
-                Devolucion: 'Archivo enviado a Drive correctamente.'
-            });
-            dashboardSelectedFile = null;
+            const existingIdx = sessionState.tasks.findIndex(t =>
+                String(t.Titulo_Actividad || t.titulo || '').trim() === actTitle.trim() &&
+                String(t.Modalidad || t.modalidad || '').toLowerCase() === 'virtual'
+            );
+
+            if (existingIdx !== -1) {
+                const prevUrl = String(sessionState.tasks[existingIdx].Archivo_URL || sessionState.tasks[existingIdx].archivoUrl || '').trim();
+                const combined = [prevUrl, ...uploadedUrls].filter(Boolean).join('\n');
+                sessionState.tasks[existingIdx].Estado = 'En revisión';
+                sessionState.tasks[existingIdx].Devolucion = `Entregado (${dashboardSelectedFiles.length} archivo(s)). Pendiente de corrección.`;
+                sessionState.tasks[existingIdx].Archivo_URL = combined;
+            } else {
+                sessionState.tasks.unshift({
+                    Titulo_Actividad: actTitle,
+                    Modalidad: 'virtual',
+                    Estado: 'En revisión',
+                    Nota: '',
+                    Devolucion: `Entregado (${dashboardSelectedFiles.length} archivo(s)). Pendiente de corrección.`,
+                    Archivo_URL: uploadedUrls.join('\n')
+                });
+            }
+
+            dashboardSelectedFiles = [];
+            const fileInputEl = document.querySelector('#student-upload-card input[type="file"]');
+            if (fileInputEl) fileInputEl.value = '';
             document.getElementById('dashboard-file-label').textContent = 'Ningún archivo seleccionado';
             updateSessionUI();
             showToast('✅ Entrega guardada en Google Drive');
