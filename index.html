@@ -90,18 +90,24 @@
                         <div class="flex items-center gap-1.5">
                             <h1 class="text-base font-extrabold tracking-tight leading-tight truncate">Física · 3.º EMS</h1>
                             <span id="header-group-badge" class="text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full shrink-0">
-                                3.º 1
+                                3.º EMS
                             </span>
                         </div>
                         <p class="text-xs text-slate-300 font-medium truncate">Prof. Ernesto Medeiros</p>
                     </div>
                 </div>
 
-                <!-- Controles superiores: Tamaño de letra, Avisos y Lista (solo docente) -->
+                <!-- Controles superiores: Tamaño de letra, Cronograma, Avisos y Lista (solo docente) -->
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button id="font-scale-btn" onclick="cycleFontSize()" title="Cambiar tamaño de letra" aria-label="Cambiar tamaño de letra"
                         class="min-h-[44px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-xs font-extrabold tracking-tight text-white transition">
                         A
+                    </button>
+
+                    <button onclick="openScheduleModal()" title="Cronograma 2027" aria-label="Cronograma 2027"
+                        class="min-h-[44px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-xs font-bold text-white flex items-center gap-1 transition">
+                        <span>📅</span>
+                        <span class="hidden sm:inline">Cronograma</span>
                     </button>
 
                     <button onclick="openAnnouncementsModal()" title="Avisos del curso" aria-label="Avisos del curso"
@@ -133,13 +139,36 @@
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="text-lg shrink-0">🔗</span>
                         <p class="text-xs text-emerald-950 font-medium leading-snug">
-                            Sesión activa de <strong id="banner-student-name">Estudiante</strong>: al abrir simuladores o formularios tus datos se cargan automáticamente.
+                            Sesión activa de <strong id="banner-student-name">Estudiante</strong> (<span id="banner-student-track" class="font-bold">3.º EMS</span>): tus datos y orientación se cargan automáticamente.
                         </p>
                     </div>
                 </div>
 
-                <!-- Selector horizontal de Meses -->
-                <div id="month-pills-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                <!-- Selector de orientación para visitantes / docente sin filtro fijo -->
+                <div id="visitor-track-bar" class="bg-white border border-slate-200 rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <span class="text-[11px] font-extrabold text-slate-500 px-2 shrink-0">Orientación:</span>
+                    <button onclick="setSelectedTrack('TODAS')" data-track="TODAS"
+                        class="track-chip min-h-[38px] shrink-0 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white transition">
+                        Todas
+                    </button>
+                    <button onclick="setSelectedTrack('3CV')" data-track="3CV"
+                        class="track-chip min-h-[38px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        🧬 3.º Ciencias de la Vida
+                    </button>
+                    <button onclick="setSelectedTrack('3CT')" data-track="3CT"
+                        class="track-chip min-h-[38px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        ⚙️ 3.º Ciencia y Tecnología
+                    </button>
+                </div>
+
+                <!-- Selector horizontal de Meses + acceso rápido a Cronograma -->
+                <div class="flex items-center gap-2">
+                    <div id="month-pills-bar" class="flex-1 flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                    <button onclick="openScheduleModal()"
+                        class="min-h-[44px] shrink-0 px-3.5 rounded-2xl text-xs font-extrabold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 transition">
+                        📅 Cronograma 2027
+                    </button>
+                </div>
 
                 <!-- Filtros rápidos por tipo de actividad -->
                 <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -176,7 +205,7 @@
 
                 <!-- Aviso visible solo cuando el docente activó I1 = SÍ en Datos_SI -->
                 <div id="exam-units-banner" class="hidden bg-amber-50 border-l-4 border-amber-500 rounded-xl p-3.5 text-xs text-amber-950 font-semibold leading-relaxed">
-                    🔒 Modo Evaluación activo: títulos, condiciones de validez, esquemas y unidades del SI ocultos por el docente.
+                    🔒 Modo Evaluación activo: nombres de ecuaciones, condiciones de validez, esquemas y unidades del SI ocultos por el docente.
                 </div>
 
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
@@ -185,31 +214,43 @@
                         <span id="datos-si-badge" class="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">Contexto físico</span>
                     </div>
 
-                    <!-- Filtros por eje temático -->
-                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <!-- Filtros por eje temático en orden cronológico 2027 -->
+                    <div id="data-topic-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                         <button onclick="setDataTopicFilter('todos')" data-datatopic="todos"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-bold bg-brand-600 text-white transition">
                             Todos
                         </button>
-                        <button onclick="setDataTopicFilter('cinematica')" data-datatopic="cinematica"
+                        <button onclick="setDataTopicFilter('tablas')" data-datatopic="tablas"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                            Cinemática
-                        </button>
-                        <button onclick="setDataTopicFilter('electrostatica')" data-datatopic="electrostatica"
-                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                            Electrostática
+                            Constantes y Prefijos SI
                         </button>
                         <button onclick="setDataTopicFilter('circuitos')" data-datatopic="circuitos"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                             Corriente y Circuitos
                         </button>
+                        <button onclick="setDataTopicFilter('electrostatica')" data-datatopic="electrostatica"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Electrostática
+                        </button>
                         <button onclick="setDataTopicFilter('magnetismo')" data-datatopic="magnetismo"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                             Magnetismo
                         </button>
-                        <button onclick="setDataTopicFilter('tablas')" data-datatopic="tablas"
+                        <button onclick="setDataTopicFilter('ondas')" data-datatopic="ondas"
                             class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                            Constantes y Prefijos
+                            Ondas EM
+                        </button>
+                        <button id="pill-topic-termo" onclick="setDataTopicFilter('termodinamica')" data-datatopic="termodinamica"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Termodinámica
+                        </button>
+                        <button id="pill-topic-sigloxx" onclick="setDataTopicFilter('sigloxx')" data-datatopic="sigloxx"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Física Siglo XX
+                        </button>
+                        <button onclick="setDataTopicFilter('cinematica')" data-datatopic="cinematica"
+                            class="data-topic-chip min-h-[42px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Cinemática
                         </button>
                     </div>
 
@@ -283,7 +324,7 @@
                         Dejá tu duda sobre repartidos, prácticos o simuladores. Las respuestas del docente quedan publicadas para todo el grupo.
                     </p>
                     <div class="space-y-2.5">
-                        <input id="forum-topic-input" type="text" placeholder="Tema (ej: Electrostática · Repartido 1)"
+                        <input id="forum-topic-input" type="text" placeholder="Tema (ej: Corriente y Circuitos · Práctico 2)"
                             class="w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <textarea id="forum-input" rows="3" placeholder="Escribí tu consulta aquí..."
                             class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
@@ -577,7 +618,7 @@
 
         <!-- MODAL GENERAL -->
         <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-end sm:items-center justify-center p-3">
-            <div id="modal-box" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4"></div>
+            <div id="modal-box" class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4"></div>
         </div>
 
         <!-- TOAST -->
@@ -591,10 +632,14 @@
         // =========================================================================
         const API_URL = 'https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec';
 
+        let rawCourseRows = [];
+        let rawDatosSIRows = [];
+        let scheduleRows = [];
         let courseMonths = [];
         let selectedMonthId = '';
         let currentFilter = 'todos';
         let currentDataTopic = 'todos';
+        let selectedTrack = 'TODAS'; // 'TODAS' | '3CV' | '3CT'
         let hideUnitsExamMode = false;
         let announcementsList = [];
         let forumPosts = [];
@@ -609,127 +654,34 @@
                 .replace(/([A-Za-zΑ-Ωα-ω])⃗/g, '<span class="vec">$1</span>');
         }
 
-        // Catálogo base completo (Cinemática, Electrostática, Corriente y Circuitos + Kirchhoff, Magnetismo y Faraday)
+        // Detecta orientación ('3CV' | '3CT' | 'TODAS') a partir del nombre de grupo o etiqueta
+        function detectTrackFromString(str) {
+            const up = String(str || '').trim().toUpperCase();
+            if (up.includes('CV') || up.includes('VIDA')) return '3CV';
+            if (up.includes('CT') || up.includes('TECN')) return '3CT';
+            return 'TODAS';
+        }
+
+        function normalizeOrientationTag(raw) {
+            const up = String(raw || '').trim().toUpperCase();
+            if (up.includes('CV')) return '3CV';
+            if (up.includes('CT')) return '3CT';
+            return 'COMUN';
+        }
+
+        function matchesActiveTrack(itemOrientation) {
+            const norm = normalizeOrientationTag(itemOrientation);
+            if (norm === 'COMUN') return true;
+            if (selectedTrack === 'TODAS') return true;
+            return norm === selectedTrack;
+        }
+
+        // Catálogo base ordenado cronológicamente según el curso 2027
         const defaultPhysicsDataItems = [
-            // --- 1. CINEMÁTICA ---
-            {
-                topic: 'cinematica',
-                name: 'Posición en MRUA',
-                unit: 'metro (m)',
-                eq: `Δx = v₀·t + ${f('1', '2')}·a·t²`,
-                context: 'Movimiento Rectilíneo Uniformemente Variado (aceleración constante).'
-            },
-            {
-                topic: 'cinematica',
-                name: 'Ecuación de Torricelli (MRUA)',
-                unit: 'metro (m)',
-                eq: `Δx = ${f('v<sub>f</sub>² − v₀²', '2·a')}`,
-                context: 'Válida para MRUA cuando no interviene explícitamente el intervalo de tiempo.'
-            },
-            {
-                topic: 'cinematica',
-                name: 'Velocidad en MRUA',
-                unit: 'metro/segundo (m/s)',
-                eq: `v<sub>f</sub> = v₀ + a·t`,
-                context: 'Relaciona velocidad inicial, final y aceleración constante en función del tiempo.'
-            },
-
-            // --- 2. ELECTROSTÁTICA ---
-            {
-                topic: 'electrostatica',
-                name: 'Ley de Coulomb',
-                unit: 'Newton (N)',
-                eq: `F<sub>e</sub> = k<sub>e</sub>·${f('|q₁|·|q₂|', 'r²')}`,
-                context: 'Módulo de la fuerza eléctrica entre dos cargas puntuales en reposo en el vacío o aire.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Ley de Gauss para el Campo Eléctrico',
-                unit: 'Newton·metro²/Coulomb (N·m²/C)',
-                eq: `Φ<sub>E</sub> = ${f('q<sub>enc</sub>', 'ε₀')}`,
-                context: 'El flujo eléctrico neto a través de una superficie gaussiana cerrada depende solo de la carga neta encerrada.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Flujo Eléctrico',
-                unit: 'Newton·metro²/Coulomb (N·m²/C)',
-                eq: `Φ<sub>E</sub> = E·S·cos φ`,
-                context: 'Para un campo uniforme sobre una superficie plana S; φ es el ángulo entre <span class="vec">E</span> y el vector normal <span class="vec">S</span>.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Campo Eléctrico (definición)',
-                unit: 'Newton/Coulomb (N/C)',
-                eq: `<span class="vec">E</span> = ${f('<span class="vec">F</span><sub>e</sub>', 'q')}`,
-                context: 'Fuerza eléctrica por unidad de carga de prueba positiva ubicada en ese punto.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Campo Eléctrico de una carga puntual',
-                unit: 'Newton/Coulomb (N/C)',
-                eq: `E = ${f('k<sub>e</sub>·|q|', 'r²')}`,
-                context: 'Módulo del campo radial creado por una carga puntual a distancia r.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Campo Eléctrico de un plano cargado',
-                unit: 'Newton/Coulomb (N/C)',
-                eq: `E = ${f('σ', '2·ε₀')}`,
-                context: 'Campo uniforme cerca de un plano infinito cargado uniformemente.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Densidad superficial de carga',
-                unit: 'Coulomb/metro² (C/m²)',
-                eq: `σ = ${f('q', 'A')}`,
-                context: 'Carga eléctrica distribuida por unidad de área A.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Trabajo mecánico',
-                unit: 'Joule (J)',
-                eq: `T<sub>AB</sub> = F·Δx·cos α`,
-                context: 'Trabajo realizado por una fuerza constante F a lo largo de un desplazamiento Δx.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Trabajo eléctrico',
-                unit: 'Joule (J)',
-                eq: `T<sub>AB</sub> = E·q·Δx·cos α`,
-                context: 'En campo eléctrico uniforme; en esta ecuación debe ir el signo de la carga q.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Diferencia de Potencial',
-                unit: 'Volt (V)',
-                eq: `ΔV<sub>AB</sub> = ${f('T<sub>AB</sub>', 'q')} = −E·Δx·cos α`,
-                context: 'Trabajo por unidad de carga; segunda igualdad válida en campo eléctrico uniforme.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Energía Cinética',
-                unit: 'Joule (J)',
-                eq: `E<sub>c</sub> = ${f('1', '2')}·m·v²`,
-                context: 'Energía asociada al movimiento de un cuerpo de masa m con rapidez v.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Teorema del Trabajo y la Energía',
-                unit: 'Joule (J)',
-                eq: `T<sub>AB</sub> = ΔE<sub>c</sub> &nbsp;|&nbsp; T<sub>AB</sub> = −ΔE<sub>pe</sub>`,
-                context: 'Relaciona el trabajo neto con la variación de energía cinética y potencial eléctrica.'
-            },
-            {
-                topic: 'electrostatica',
-                name: 'Principio de Conservación de la Energía',
-                unit: 'Joule (J)',
-                eq: `ΔE<sub>c</sub> + ΔE<sub>pe</sub> = 0`,
-                context: 'Válido cuando actúan únicamente fuerzas conservativas.'
-            },
-
-            // --- 3. CORRIENTE ELÉCTRICA Y LEYES DE KIRCHHOFF ---
+            // --- 1. CORRIENTE ELÉCTRICA Y LEYES DE KIRCHHOFF ---
             {
                 topic: 'circuitos',
+                orientation: 'COMUN',
                 name: 'Intensidad de corriente eléctrica',
                 unit: 'Ampere (A)',
                 eq: `I = ${f('Δq', 'Δt')}`,
@@ -737,6 +689,7 @@
             },
             {
                 topic: 'circuitos',
+                orientation: 'COMUN',
                 name: 'Ley de Ohm y Resistencia eléctrica',
                 unit: 'Ohm (Ω)',
                 eq: `R = ${f('ΔV', 'I')} = ${f('ℰ', 'I')}`,
@@ -744,6 +697,7 @@
             },
             {
                 topic: 'circuitos',
+                orientation: 'COMUN',
                 name: 'Resistividad de un conductor (Ley de Pouillet)',
                 unit: 'Ohm (Ω)',
                 eq: `R = ρ·${f('L', 'S')}`,
@@ -751,6 +705,7 @@
             },
             {
                 topic: 'circuitos',
+                orientation: 'COMUN',
                 name: 'Potencia eléctrica y Efecto Joule',
                 unit: 'Watt (W)',
                 eq: `P = ΔV·I = I²·R`,
@@ -758,6 +713,7 @@
             },
             {
                 topic: 'circuitos',
+                orientation: 'COMUN',
                 name: '1.ª Ley de Kirchhoff (Regla de los Nodos)',
                 unit: 'Ampere (A)',
                 eq: `∑ I<sub>entran</sub> = ∑ I<sub>salen</sub>`,
@@ -765,6 +721,7 @@
             },
             {
                 topic: 'circuitos',
+                orientation: 'COMUN',
                 name: '2.ª Ley de Kirchhoff (Regla de las Mallas)',
                 unit: 'Volt (V)',
                 eq: `∑ ΔV = 0`,
@@ -772,15 +729,123 @@
             },
             {
                 topic: 'circuitos',
+                orientation: 'COMUN',
                 name: 'Asociación de resistores (Serie y Paralelo)',
                 unit: 'Ohm (Ω)',
                 eq: `R<sub>s</sub> = R₁ + R₂ &nbsp;|&nbsp; ${f('1', 'R<sub>p</sub>')} = ${f('1', 'R₁')} + ${f('1', 'R₂')}`,
                 context: 'En serie comparten la misma corriente I; en paralelo comparten la misma diferencia de potencial ΔV.'
             },
 
-            // --- 4. MAGNETISMO E INDUCCIÓN ---
+            // --- 2. ELECTROSTÁTICA Y CAPACITORES ---
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Ley de Coulomb',
+                unit: 'Newton (N)',
+                eq: `F<sub>e</sub> = k<sub>e</sub>·${f('|q₁|·|q₂|', 'r²')}`,
+                context: 'Módulo de la fuerza eléctrica entre dos cargas puntuales en reposo en el vacío o aire.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Ley de Gauss para el Campo Eléctrico',
+                unit: 'Newton·metro²/Coulomb (N·m²/C)',
+                eq: `Φ<sub>E</sub> = ${f('q<sub>enc</sub>', 'ε₀')}`,
+                context: 'El flujo eléctrico neto a través de una superficie gaussiana cerrada depende solo de la carga neta encerrada.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Flujo Eléctrico',
+                unit: 'Newton·metro²/Coulomb (N·m²/C)',
+                eq: `Φ<sub>E</sub> = E·S·cos φ`,
+                context: 'Para un campo uniforme sobre una superficie plana S; φ es el ángulo entre <span class="vec">E</span> y el vector normal <span class="vec">S</span>.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Campo Eléctrico (definición)',
+                unit: 'Newton/Coulomb (N/C)',
+                eq: `<span class="vec">E</span> = ${f('<span class="vec">F</span><sub>e</sub>', 'q')}`,
+                context: 'Fuerza eléctrica por unidad de carga de prueba positiva ubicada en ese punto.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Campo Eléctrico de una carga puntual',
+                unit: 'Newton/Coulomb (N/C)',
+                eq: `E = ${f('k<sub>e</sub>·|q|', 'r²')}`,
+                context: 'Módulo del campo radial creado por una carga puntual a distancia r.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Campo Eléctrico de un plano cargado',
+                unit: 'Newton/Coulomb (N/C)',
+                eq: `E = ${f('σ', '2·ε₀')}`,
+                context: 'Campo uniforme cerca de un plano infinito cargado uniformemente.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Densidad superficial de carga',
+                unit: 'Coulomb/metro² (C/m²)',
+                eq: `σ = ${f('q', 'A')}`,
+                context: 'Carga eléctrica distribuida por unidad de área A.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Trabajo mecánico',
+                unit: 'Joule (J)',
+                eq: `T<sub>AB</sub> = F·Δx·cos α`,
+                context: 'Trabajo realizado por una fuerza constante F a lo largo de un desplazamiento Δx.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Trabajo eléctrico',
+                unit: 'Joule (J)',
+                eq: `T<sub>AB</sub> = E·q·Δx·cos α`,
+                context: 'En campo eléctrico uniforme; en esta ecuación debe ir el signo de la carga q.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Diferencia de Potencial',
+                unit: 'Volt (V)',
+                eq: `ΔV<sub>AB</sub> = ${f('T<sub>AB</sub>', 'q')} = −E·Δx·cos α`,
+                context: 'Trabajo por unidad de carga; segunda igualdad válida en campo eléctrico uniforme.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Energía Cinética',
+                unit: 'Joule (J)',
+                eq: `E<sub>c</sub> = ${f('1', '2')}·m·v²`,
+                context: 'Energía asociada al movimiento de un cuerpo de masa m con rapidez v.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Teorema del Trabajo y la Energía',
+                unit: 'Joule (J)',
+                eq: `T<sub>AB</sub> = ΔE<sub>c</sub> &nbsp;|&nbsp; T<sub>AB</sub> = −ΔE<sub>pe</sub>`,
+                context: 'Relaciona el trabajo neto con la variación de energía cinética y potencial eléctrica.'
+            },
+            {
+                topic: 'electrostatica',
+                orientation: 'COMUN',
+                name: 'Principio de Conservación de la Energía',
+                unit: 'Joule (J)',
+                eq: `ΔE<sub>c</sub> + ΔE<sub>pe</sub> = 0`,
+                context: 'Válido cuando actúan únicamente fuerzas conservativas.'
+            },
+
+            // --- 3. MAGNETISMO E INDUCCIÓN ---
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Ley de Gauss para el Campo Magnético',
                 unit: 'Weber (Wb)',
                 eq: `Φ<sub>B</sub> = 0`,
@@ -788,6 +853,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Circulación Magnética',
                 unit: 'Tesla·metro (T·m)',
                 eq: `C<sub>B</sub> = ∑ B<sub>i</sub>·Δl<sub>i</sub>·cos θ<sub>i</sub>`,
@@ -795,6 +861,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Ley de Ampère',
                 unit: 'Tesla·metro (T·m)',
                 eq: `C<sub>B(curva cerrada)</sub> = μ₀·i<sub>n</sub>`,
@@ -802,6 +869,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Campo magnético de un conductor rectilíneo',
                 unit: 'Tesla (T)',
                 eq: `B = ${f('2,0 × 10⁻⁷ · I', 'r')}`,
@@ -809,6 +877,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Campo magnético de una espira',
                 unit: 'Tesla (T)',
                 eq: `Regla de la mano derecha`,
@@ -816,6 +885,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Fuerza magnética sobre carga en movimiento',
                 unit: 'Newton (N)',
                 eq: `F<sub>B</sub> = |q|·v·B·sen θ`,
@@ -823,6 +893,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Radio de la trayectoria circular',
                 unit: 'metro (m)',
                 eq: `r = ${f('m·v', '|q|·B')}`,
@@ -830,6 +901,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Período',
                 unit: 'segundo (s)',
                 eq: `τ = ${f('1', 'f')}`,
@@ -837,6 +909,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Velocidad angular',
                 unit: 'radián/segundo (rad/s)',
                 eq: `ω = ${f('v', 'r')}`,
@@ -844,6 +917,7 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'FEM Inducida (Ley de Faraday-Lenz)',
                 unit: 'Volt (V)',
                 eq: `ℰ = −N·${f('ΔΦ<sub>B</sub>', 'Δt')}`,
@@ -851,10 +925,83 @@
             },
             {
                 topic: 'magnetismo',
+                orientation: 'COMUN',
                 name: 'Flujo Magnético',
                 unit: 'Weber (Wb)',
                 eq: `Φ<sub>B</sub> = B·S·cos φ`,
                 context: 'Donde φ es el ángulo entre el vector <span class="vec">B</span> y el vector <span class="vec">S</span> (1 Wb = 1 T·m²).'
+            },
+
+            // --- 4. ONDAS EM ---
+            {
+                topic: 'ondas',
+                orientation: 'COMUN',
+                name: 'Rapidez de propagación en el vacío',
+                unit: 'metro/segundo (m/s)',
+                eq: `c = λ·f`,
+                context: 'Válida para ondas electromagnéticas en el vacío (c ≈ 3,00 × 10⁸ m/s); λ en metro y f en Hertz (Hz).'
+            },
+
+            // --- 5A. TERMODINÁMICA (3CV) ---
+            {
+                topic: 'termodinamica',
+                orientation: '3CV',
+                name: 'Calor sensible',
+                unit: 'Joule (J)',
+                eq: `Q = m·c·ΔT`,
+                context: 'Transferencia de calor sin cambio de fase para una masa m con calor específico c.'
+            },
+            {
+                topic: 'termodinamica',
+                orientation: '3CV',
+                name: 'Primer Principio de la Termodinámica',
+                unit: 'Joule (J)',
+                eq: `ΔU = Q − W`,
+                context: 'Conservación de la energía en un sistema cerrado (Q calor absorbido, W trabajo realizado por el sistema).'
+            },
+
+            // --- 5B. FÍSICA SIGLO XX (3CT) ---
+            {
+                topic: 'sigloxx',
+                orientation: '3CT',
+                name: 'Energía de un fotón (Planck-Einstein)',
+                unit: 'Joule (J)',
+                eq: `E = h·f`,
+                context: 'Cuantización de la radiación electromagnética (h ≈ 6,63 × 10⁻³⁴ J·s); f en Hertz (Hz).'
+            },
+            {
+                topic: 'sigloxx',
+                orientation: '3CT',
+                name: 'Equivalencia masa-energía',
+                unit: 'Joule (J)',
+                eq: `E = m·c²`,
+                context: 'Energía en reposo asociada a una masa m en Relatividad Especial.'
+            },
+
+            // --- 6. CINEMÁTICA (REPASO / REFERENCIA) ---
+            {
+                topic: 'cinematica',
+                orientation: 'COMUN',
+                name: 'Posición en MRUA',
+                unit: 'metro (m)',
+                eq: `Δx = v₀·t + ${f('1', '2')}·a·t²`,
+                context: 'Movimiento Rectilíneo Uniformemente Variado (aceleración constante).'
+            },
+            {
+                topic: 'cinematica',
+                orientation: 'COMUN',
+                name: 'Ecuación de Torricelli (MRUA)',
+                unit: 'metro (m)',
+                eq: `Δx = ${f('v<sub>f</sub>² − v₀²', '2·a')}`,
+                context: 'Válida para MRUA cuando no interviene explícitamente el intervalo de tiempo.'
+            },
+            {
+                topic: 'cinematica',
+                orientation: 'COMUN',
+                name: 'Velocidad en MRUA',
+                unit: 'metro/segundo (m/s)',
+                eq: `v<sub>f</sub> = v₀ + a·t`,
+                context: 'Relaciona velocidad inicial, final y aceleración constante en función del tiempo.'
             }
         ];
 
@@ -920,7 +1067,7 @@
         let dashboardSelectedFile = null;
 
         // =========================================================================
-        // 2. UTILIDADES DE FECHA (CON DÍA DE LA SEMANA), FUENTE Y PARÁMETROS URL
+        // 2. UTILIDADES DE FECHA, ORIENTACIÓN, FUENTE Y PARÁMETROS URL
         // =========================================================================
         function formatCleanDate(raw) {
             if (!raw) return '';
@@ -956,7 +1103,7 @@
             const params = new URLSearchParams({
                 ci: st.ci || '',
                 nombre: st.name || '',
-                grupo: st.group || '3.º 1',
+                grupo: st.group || '3.º EMS',
                 tarea: taskTitle || '',
                 api: API_URL
             });
@@ -967,6 +1114,30 @@
                 params.set('companeros', listStr);
             }
             return `${baseUrl}${sep}${params.toString()}`;
+        }
+
+        function setSelectedTrack(track) {
+            selectedTrack = track;
+            document.querySelectorAll('.track-chip').forEach(btn => {
+                const active = btn.dataset.track === track;
+                btn.className = active
+                    ? 'track-chip min-h-[38px] shrink-0 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white transition'
+                    : 'track-chip min-h-[38px] shrink-0 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+
+            // Sincroniza visibilidad de píldoras diferenciadas en Datos / SI
+            const pillTermo = document.getElementById('pill-topic-termo');
+            const pillSigloXX = document.getElementById('pill-topic-sigloxx');
+            if (pillTermo) pillTermo.classList.toggle('hidden', track === '3CT');
+            if (pillSigloXX) pillSigloXX.classList.toggle('hidden', track === '3CV');
+
+            if ((track === '3CT' && currentDataTopic === 'termodinamica') ||
+                (track === '3CV' && currentDataTopic === 'sigloxx')) {
+                setDataTopicFilter('todos');
+            }
+
+            rebuildCourseMonths();
+            renderPhysicsData();
         }
 
         // Selector de tamaño de fuente (A / A+ / A++)
@@ -987,6 +1158,74 @@
         // =========================================================================
         // 3. CARGA REAL DESDE GOOGLE SHEETS (PLANILLA CONTENIDOS FIJOS + COHORTE)
         // =========================================================================
+        function rebuildCourseMonths() {
+            const grouped = {};
+            const orderKeys = [];
+
+            rawCourseRows.forEach((row, idx) => {
+                const visible = String(row.Visible ?? row.visible ?? 'SÍ').trim().toUpperCase();
+                if (visible === 'NO' || visible === 'FALSE' || visible === '0') return;
+
+                const orientacion = normalizeOrientationTag(row.Orientacion || row.orientacion || 'TODAS');
+                if (!matchesActiveTrack(orientacion)) return;
+
+                const mesRaw = String(row.Mes || row.mes || 'General').trim();
+                const mesKey = mesRaw.toLowerCase();
+                const tema = String(row.Tema || row.tema || '').trim();
+                const semana = String(row.Semana || row.semana || '').trim();
+                const preguntaFertil = String(row.Pregunta_Fertil || row.pregunta_fertil || '').trim();
+
+                const tipoRaw = String(row.Tipo || row.tipo || 'material').trim().toLowerCase();
+                const tipo = tipoRaw.includes('lab') || tipoRaw.includes('sim')
+                    ? 'laboratorio'
+                    : (tipoRaw.includes('eval') || tipoRaw.includes('escrito') || tipoRaw.includes('tarea') || tipoRaw.includes('form'))
+                        ? 'evaluacion'
+                        : 'material';
+
+                const modRaw = String(row.Modalidad || row.modalidad || '').trim().toLowerCase();
+                const modality = modRaw.includes('pres')
+                    ? 'presencial'
+                    : modRaw.includes('virt')
+                        ? 'virtual'
+                        : '';
+
+                const title = String(row.Titulo || row.titulo || 'Actividad').trim();
+                const meta = String(row.Descripcion || row.descripcion || '').trim();
+                const url = String(row.Enlace || row.URL || row.url || '').trim();
+                const dueDate = formatCleanDate(row.Vence || row.vence || '');
+
+                if (!grouped[mesKey]) {
+                    grouped[mesKey] = {
+                        id: mesKey,
+                        month: mesRaw,
+                        items: []
+                    };
+                    orderKeys.push(mesKey);
+                }
+
+                grouped[mesKey].items.push({
+                    id: String(row.ID || row.id || `act_${idx + 1}`),
+                    tema,
+                    semana,
+                    preguntaFertil,
+                    orientacion,
+                    type: tipo,
+                    modality,
+                    title,
+                    meta,
+                    url,
+                    dueDate
+                });
+            });
+
+            courseMonths = orderKeys.map(k => grouped[k]);
+            if (courseMonths.length > 0 && !courseMonths.some(m => m.id === selectedMonthId)) {
+                selectedMonthId = courseMonths[courseMonths.length - 1].id;
+            }
+            renderCourse();
+            populateUploadActivities();
+        }
+
         async function loadPublicDataFromSheets() {
             try {
                 const res = await fetch(`${API_URL}?action=public&t=${Date.now()}`);
@@ -995,72 +1234,17 @@
                 if (!data || data.ok === false) throw new Error('Payload error');
 
                 // 1. Curso
-                const rawCurso = data.curso || data.Curso || [];
-                const grouped = {};
-                const orderKeys = [];
-
-                rawCurso.forEach((row, idx) => {
-                    const visible = String(row.Visible ?? row.visible ?? 'SÍ').trim().toUpperCase();
-                    if (visible === 'NO' || visible === 'FALSE' || visible === '0') return;
-
-                    const mesRaw = String(row.Mes || row.mes || 'General').trim();
-                    const mesKey = mesRaw.toLowerCase();
-                    const tema = String(row.Tema || row.tema || '').trim();
-                    const tipoRaw = String(row.Tipo || row.tipo || 'material').trim().toLowerCase();
-                    const tipo = tipoRaw.includes('lab') || tipoRaw.includes('sim')
-                        ? 'laboratorio'
-                        : (tipoRaw.includes('eval') || tipoRaw.includes('escrito') || tipoRaw.includes('tarea') || tipoRaw.includes('form'))
-                            ? 'evaluacion'
-                            : 'material';
-
-                    const modRaw = String(row.Modalidad || row.modalidad || '').trim().toLowerCase();
-                    const modality = modRaw.includes('pres')
-                        ? 'presencial'
-                        : modRaw.includes('virt')
-                            ? 'virtual'
-                            : '';
-
-                    const title = String(row.Titulo || row.titulo || 'Actividad').trim();
-                    const meta = String(row.Descripcion || row.descripcion || '').trim();
-                    const url = String(row.Enlace || row.URL || row.url || '').trim();
-                    const dueDate = formatCleanDate(row.Vence || row.vence || '');
-
-                    if (!grouped[mesKey]) {
-                        grouped[mesKey] = {
-                            id: mesKey,
-                            month: mesRaw,
-                            items: []
-                        };
-                        orderKeys.push(mesKey);
-                    }
-
-                    grouped[mesKey].items.push({
-                        id: String(row.ID || row.id || `act_${idx + 1}`),
-                        tema,
-                        type: tipo,
-                        modality,
-                        title,
-                        meta,
-                        url,
-                        dueDate
-                    });
-                });
-
-                courseMonths = orderKeys.map(k => grouped[k]);
-                if (courseMonths.length > 0 && !courseMonths.some(m => m.id === selectedMonthId)) {
-                    selectedMonthId = courseMonths[courseMonths.length - 1].id;
-                }
-                renderCourse();
-                populateUploadActivities();
+                rawCourseRows = data.curso || data.Curso || [];
+                rebuildCourseMonths();
 
                 // 2. Modo Escrito (celda I1 de Datos_SI)
-                const flag = String(data.ocultarUnidades ?? data.modoEscrito ?? 'NO').trim().toUpperCase();
+                const flag = String(data.modoSinUnidades ?? data.ocultarUnidades ?? data.modoEscrito ?? 'NO').trim().toUpperCase();
                 hideUnitsExamMode = (flag === 'SÍ' || flag === 'SI' || flag === 'TRUE' || flag === '1');
                 syncExamModeUI();
 
-                // 3. Datos_SI (usa filas de Sheets si existen; si está vacía conserva el catálogo completo)
-                const rawDatos = data.datosSI || data.datos_si || data.Datos_SI || [];
-                const parsedDatos = rawDatos
+                // 3. Datos_SI
+                rawDatosSIRows = data.datosSI || data.datos_si || data.Datos_SI || [];
+                const parsedDatos = rawDatosSIRows
                     .filter(r => {
                         const vis = String(r.Visible ?? r.visible ?? 'SÍ').trim().toUpperCase();
                         return vis !== 'NO' && vis !== 'FALSE';
@@ -1068,13 +1252,17 @@
                     .map(r => {
                         const ejeRaw = String(r.Eje || r.Tema || 'todos').trim().toLowerCase();
                         let topic = 'todos';
-                        if (ejeRaw.includes('cinem') || ejeRaw.includes('mrua')) topic = 'cinematica';
+                        if (ejeRaw.includes('circu') || ejeRaw.includes('ohm') || ejeRaw.includes('corriente') || ejeRaw.includes('kirch')) topic = 'circuitos';
                         else if (ejeRaw.includes('electrost')) topic = 'electrostatica';
-                        else if (ejeRaw.includes('circu') || ejeRaw.includes('ohm') || ejeRaw.includes('corriente') || ejeRaw.includes('kirch')) topic = 'circuitos';
                         else if (ejeRaw.includes('magnet') || ejeRaw.includes('induc') || ejeRaw.includes('faraday')) topic = 'magnetismo';
+                        else if (ejeRaw.includes('onda')) topic = 'ondas';
+                        else if (ejeRaw.includes('termo')) topic = 'termodinamica';
+                        else if (ejeRaw.includes('siglo') || ejeRaw.includes('modern') || ejeRaw.includes('cuant') || ejeRaw.includes('relativ')) topic = 'sigloxx';
+                        else if (ejeRaw.includes('cinem') || ejeRaw.includes('mrua')) topic = 'cinematica';
 
                         return {
                             topic,
+                            orientation: normalizeOrientationTag(r.Orientacion || r.orientacion || 'COMUN'),
                             name: String(r.Magnitud || r.Nombre || '').trim(),
                             unit: String(r.Unidad || r.Unidad_SI || '').trim(),
                             eq: String(r.Ecuacion || r.Modelo || '').trim(),
@@ -1086,7 +1274,14 @@
                 physicsDataItems = parsedDatos.length > 0 ? parsedDatos : [...defaultPhysicsDataItems];
                 renderPhysicsData();
 
-                // 4. Avisos
+                // 4. Cronograma 2027
+                scheduleRows = (data.cronograma || data.Cronograma || data.CRONOGRAMA || [])
+                    .filter(r => {
+                        const vis = String(r.Visible ?? r.visible ?? 'SÍ').trim().toUpperCase();
+                        return vis !== 'NO' && vis !== 'FALSE';
+                    });
+
+                // 5. Avisos
                 const rawAvisos = data.avisos || data.Avisos || [];
                 announcementsList = rawAvisos
                     .filter(a => {
@@ -1104,7 +1299,7 @@
                 const annBadge = document.getElementById('announcement-badge');
                 if (annBadge) annBadge.classList.toggle('hidden', announcementsList.length === 0);
 
-                // 5. Foro
+                // 6. Foro
                 const rawForo = data.foro || data.Foro || [];
                 forumPosts = rawForo
                     .filter(f => {
@@ -1112,7 +1307,7 @@
                         return vis !== 'NO' && vis !== 'FALSE';
                     })
                     .map(f => ({
-                        author: `${f.Autor || 'Estudiante'} (${f.Grupo || '3.º 1'})`,
+                        author: `${f.Autor || 'Estudiante'} (${f.Grupo || '3.º EMS'})`,
                         topic: f.Tema || 'Consulta',
                         time: formatCleanDate(f.Fecha || ''),
                         text: f.Consulta || '',
@@ -1162,7 +1357,7 @@
                 pillsBar.innerHTML = '';
                 cardsContainer.innerHTML = `
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-xs text-slate-500">
-                        Aún no hay contenidos visibles publicados en la planilla.
+                        Aún no hay contenidos visibles publicados para esta orientación.
                     </div>
                 `;
                 return;
@@ -1214,6 +1409,10 @@
                     }
                 }[item.type];
 
+                const trackBadge = (selectedTrack === 'TODAS' && (item.orientacion === '3CV' || item.orientacion === '3CT'))
+                    ? `<span class="text-[11px] font-extrabold ${item.orientacion === '3CV' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-purple-50 text-purple-800 border border-purple-200'} px-2 py-0.5 rounded-md">${item.orientacion}</span>`
+                    : '';
+
                 const modBadge = item.modality === 'presencial'
                     ? `<span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">🏫 Presencial</span>`
                     : item.modality === 'virtual'
@@ -1222,6 +1421,15 @@
 
                 const dueBadge = item.dueDate
                     ? `<span class="text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md">⏰ ${item.dueDate}</span>`
+                    : '';
+
+                const headerMeta = [item.semana, item.tema].filter(Boolean).join(' · ');
+
+                // Bloque opcional: solo se muestra cuando Pregunta_Fertil tiene texto en la planilla
+                const fertileBlock = item.preguntaFertil
+                    ? `<div class="bg-indigo-50/80 border border-indigo-200/80 rounded-xl px-3 py-2 text-xs text-indigo-950 leading-relaxed">
+                           <span class="font-extrabold text-indigo-800">💡 Pregunta guía:</span> ${item.preguntaFertil}
+                       </div>`
                     : '';
 
                 const finalUrl = buildResourceUrl(item.url, item.title);
@@ -1233,16 +1441,19 @@
                                 ${typeStyle.icon} ${typeStyle.label}
                             </span>
                             <div class="flex flex-wrap items-center gap-1.5">
+                                ${trackBadge}
                                 ${modBadge}
                                 ${dueBadge}
                             </div>
                         </div>
 
                         <div>
-                            ${item.tema ? `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${item.tema}</p>` : ''}
+                            ${headerMeta ? `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${headerMeta}</p>` : ''}
                             <h3 class="text-sm font-extrabold text-slate-900 mt-0.5">${item.title}</h3>
                             ${item.meta ? `<p class="text-xs text-slate-600 leading-relaxed mt-1">${item.meta}</p>` : ''}
                         </div>
+
+                        ${fertileBlock}
 
                         ${finalUrl ? `
                             <a href="${finalUrl}" target="_blank" rel="noopener"
@@ -1257,7 +1468,7 @@
         }
 
         // =========================================================================
-        // 5. DATOS / SI (MODO ESCRITO: OCULTA TÍTULOS, CONTEXTO, ESQUEMAS Y UNIDADES SI)
+        // 5. DATOS / SI (MODO ESCRITO: OCULTA NOMBRES, CONTEXTO, ESQUEMAS Y UNIDADES SI)
         // =========================================================================
         function setDataTopicFilter(topic) {
             currentDataTopic = topic;
@@ -1305,24 +1516,30 @@
             if (currentDataTopic === 'tablas') {
                 eqContainer.innerHTML = `<p class="text-xs text-slate-500 py-1">Mostrando constantes físicas y tabla de prefijos SI debajo.</p>`;
             } else {
-                const filtered = currentDataTopic === 'todos'
-                    ? physicsDataItems
-                    : physicsDataItems.filter(item => item.topic === currentDataTopic);
+                const filtered = physicsDataItems.filter(item => {
+                    if (!matchesActiveTrack(item.orientation)) return false;
+                    if (currentDataTopic !== 'todos' && item.topic !== currentDataTopic) return false;
+                    return true;
+                });
 
                 if (filtered.length === 0) {
-                    eqContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay ecuaciones cargadas para este eje.</p>`;
+                    eqContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay ecuaciones cargadas para este eje y orientación.</p>`;
                 } else {
                     eqContainer.innerHTML = filtered.map((item, idx) => {
                         const diagram = !hideUnitsExamMode ? getDiagramForEquation(item.name) : null;
                         const eqFormatted = formatEquationHTML(item.eq);
                         const ctxFormatted = formatEquationHTML(item.context);
+                        const trackPill = (!hideUnitsExamMode && selectedTrack === 'TODAS' && (item.orientation === '3CV' || item.orientation === '3CT'))
+                            ? ` <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">${item.orientation}</span>`
+                            : '';
+
                         return `
                             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <p class="font-bold text-slate-900">
                                         ${hideUnitsExamMode
                                             ? `<span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg">Expresión ${idx + 1}</span>`
-                                            : `${item.name}${item.unit ? ` <span class="text-slate-500 font-semibold"> · ${item.unit}</span>` : ''}`
+                                            : `${item.name}${trackPill}${item.unit ? ` <span class="text-slate-500 font-semibold"> · ${item.unit}</span>` : ''}`
                                         }
                                     </p>
                                     <span class="font-sans text-sm font-bold text-brand-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 max-w-full overflow-x-auto">${eqFormatted}</span>
@@ -1420,7 +1637,7 @@
 
             const st = sessionState.loggedIn && sessionState.user ? sessionState.user : null;
             const authorPlain = st ? st.name : 'Estudiante';
-            const groupPlain = st ? (st.group || '3.º 1') : '3.º 1';
+            const groupPlain = st ? (st.group || '3.º EMS') : '3.º EMS';
 
             try {
                 await fetch(API_URL, {
@@ -1468,8 +1685,8 @@
             const st = data.student || data.estudiante || data.docente || data;
             const ciClean = String(st.CI || st.ci || fallbackCi || '').replace(/\D/g, '');
             const fullName = String(st.Nombre || st.nombre || st.name || 'Usuario').trim();
-            const group = String(st.Grupo || st.grupo || st.group || '3.º 1').trim();
-            const isTeacher = Boolean(data.isDocente || data.esDocente || String(st.Rol || st.rol || '').toLowerCase().includes('docente'));
+            const group = String(st.Grupo || st.grupo || st.group || '3.º EMS').trim();
+            const isTeacher = Boolean(data.isDocente || data.esDocente || String(data.rol || st.Rol || st.rol || '').toLowerCase().includes('docente'));
             const parts = fullName.split(/\s+/).filter(Boolean);
             const initials = parts.length >= 2
                 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
@@ -1493,7 +1710,8 @@
                     progresoPct: Number(st.Progreso_Pct ?? 0),
                     companeros: data.companeros || st.companeros || []
                 },
-                attendance: Array.isArray(data.asistencia) ? data.asistencia : [],
+                attendance: Array.isArray(data.asistencia?.detalle) ? data.asistencia.detalle : (Array.isArray(data.asistencia) ? data.asistencia : []),
+                attendanceSummary: data.asistencia && !Array.isArray(data.asistencia) ? data.asistencia : null,
                 tasks: Array.isArray(data.notas) ? data.notas : [],
                 rosterList: Array.isArray(data.estudiantes) ? data.estudiantes : []
             };
@@ -1536,6 +1754,7 @@
                             companeros: []
                         },
                         attendance: [],
+                        attendanceSummary: null,
                         tasks: [],
                         rosterList: []
                     };
@@ -1559,7 +1778,7 @@
 
                 const mapped = mapBackendPayload(data, rawCi);
                 pendingAuthUser = mapped;
-                const needsActivation = !mapped.isTeacher && Boolean(data.primerIngreso || data.needsActivation || !mapped.user.pin);
+                const needsActivation = !mapped.isTeacher && Boolean(data.requiereActivacion || data.primerIngreso || data.needsActivation || !mapped.user.pin);
 
                 document.getElementById('auth-step-ci').classList.add('hidden');
 
@@ -1645,7 +1864,7 @@
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-                    selfieBase64Data = dataUrl.split(',')[1];
+                    selfieBase64Data = dataUrl;
 
                     const prev = document.getElementById('selfie-preview');
                     prev.src = dataUrl;
@@ -1710,6 +1929,7 @@
             sessionState.isTeacher = mappedPayload.isTeacher;
             sessionState.user = mappedPayload.user;
             sessionState.attendance = mappedPayload.attendance;
+            sessionState.attendanceSummary = mappedPayload.attendanceSummary || null;
             sessionState.tasks = mappedPayload.tasks;
             sessionState.rosterList = mappedPayload.rosterList;
 
@@ -1718,7 +1938,6 @@
             }
             resetAuthStep();
             updateSessionUI();
-            renderCourse();
         }
 
         function handleLogout() {
@@ -1726,12 +1945,12 @@
             sessionState.isTeacher = false;
             sessionState.user = null;
             sessionState.attendance = [];
+            sessionState.attendanceSummary = null;
             sessionState.tasks = [];
             sessionState.rosterList = [];
             localStorage.removeItem('fisica3ems_session_v2');
             resetAuthStep();
             updateSessionUI();
-            renderCourse();
             switchTab('curso');
             showToast('👋 Sesión cerrada');
         }
@@ -1740,6 +1959,7 @@
             const loginCard = document.getElementById('student-login-card');
             const dashboard = document.getElementById('student-dashboard');
             const sessionBanner = document.getElementById('student-session-banner');
+            const visitorTrackBar = document.getElementById('visitor-track-bar');
             const teacherBtn = document.getElementById('btn-teacher-roster');
             const groupBadge = document.getElementById('header-group-badge');
 
@@ -1747,7 +1967,10 @@
                 loginCard.classList.remove('hidden');
                 dashboard.classList.add('hidden');
                 if (sessionBanner) sessionBanner.classList.add('hidden');
+                if (visitorTrackBar) visitorTrackBar.classList.remove('hidden');
                 if (teacherBtn) teacherBtn.classList.add('hidden');
+                if (groupBadge) groupBadge.textContent = '3.º EMS';
+                setSelectedTrack('TODAS');
                 return;
             }
 
@@ -1757,10 +1980,19 @@
             if (teacherBtn) {
                 teacherBtn.classList.toggle('hidden', !sessionState.isTeacher);
             }
+
+            const detected = sessionState.isTeacher ? 'TODAS' : detectTrackFromString(u.group);
+            if (visitorTrackBar) {
+                visitorTrackBar.classList.toggle('hidden', !sessionState.isTeacher && detected !== 'TODAS');
+            }
+            setSelectedTrack(detected);
+
             if (sessionBanner) {
                 sessionBanner.classList.toggle('hidden', sessionState.isTeacher);
                 const bName = document.getElementById('banner-student-name');
+                const bTrack = document.getElementById('banner-student-track');
                 if (bName) bName.textContent = u.name;
+                if (bTrack) bTrack.textContent = detected === '3CV' ? '3.º Ciencias de la Vida' : (detected === '3CT' ? '3.º Ciencia y Tecnología' : u.group);
             }
 
             loginCard.classList.add('hidden');
@@ -1790,12 +2022,17 @@
 
             let totalFaltas = 0;
             let totalTardes = 0;
-            sessionState.attendance.forEach(a => {
-                const code = String(a.codigo || a.tipo || a.Tipo || '').trim().toUpperCase();
-                if (code === 'F' || code === 'FJ' || code.includes('FALTA')) totalFaltas += 1;
-                else if (code === '1F' || code.includes('1H')) totalFaltas += 0.5;
-                else if (code === 'T' || code.includes('TARDE')) totalTardes += 1;
-            });
+            if (sessionState.attendanceSummary) {
+                totalFaltas = Number(sessionState.attendanceSummary.faltas || 0);
+                totalTardes = Number(sessionState.attendanceSummary.tardes || 0);
+            } else {
+                sessionState.attendance.forEach(a => {
+                    const code = String(a.codigo || a.tipo || a.Tipo || '').trim().toUpperCase();
+                    if (code === 'F' || code === 'FJ' || code.includes('FALTA')) totalFaltas += 1;
+                    else if (code === '1F' || code.includes('1H')) totalFaltas += 0.5;
+                    else if (code === 'T' || code.includes('TARDE')) totalTardes += 1;
+                });
+            }
 
             const attBtn = document.getElementById('attendance-summary-btn');
             if (attBtn) {
@@ -1874,9 +2111,9 @@
             const [actId, actTitle] = selVal.split('|');
 
             try {
-                const base64 = await new Promise((resolve, reject) => {
+                const dataUrl = await new Promise((resolve, reject) => {
                     const reader = new FileReader();
-                    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                    reader.onload = () => resolve(String(reader.result));
                     reader.onerror = reject;
                     reader.readAsDataURL(dashboardSelectedFile);
                 });
@@ -1889,9 +2126,8 @@
                         nombre: sessionState.user.name,
                         idActividad: actId,
                         tituloActividad: actTitle,
-                        fileName: dashboardSelectedFile.name,
-                        mimeType: dashboardSelectedFile.type || 'application/octet-stream',
-                        base64Data: base64
+                        nombreArchivo: dashboardSelectedFile.name,
+                        archivoBase64: dataUrl
                     })
                 });
                 const data = await res.json();
@@ -2016,26 +2252,23 @@
             const btn = document.getElementById('btn-save-roster');
             if (btn) { btn.disabled = true; btn.textContent = 'Guardando lista...'; }
 
-            const registros = sessionState.rosterList.map(st => {
+            const marcas = {};
+            sessionState.rosterList.forEach(st => {
                 const ci = String(st.CI || st.ci || '').trim();
-                const stateObj = ROSTER_STATES[rosterMarks[ci] || 0];
-                return {
-                    ci,
-                    nombre: st.Nombre || st.nombre || '',
-                    estado: stateObj.code
-                };
+                if (ci) marcas[ci] = ROSTER_STATES[rosterMarks[ci] || 0].code;
             });
+
+            const etiquetaFecha = `${formatCleanDate(fecha)} (${tipoClase})`;
 
             try {
                 const res = await fetch(API_URL, {
                     method: 'POST',
                     body: JSON.stringify({
                         action: 'guardar_lista',
-                        ciDocente: sessionState.user.ci,
-                        pinDocente: sessionState.user.pin,
-                        fecha,
-                        tipoClase,
-                        registros
+                        ci: sessionState.user.ci,
+                        pin: sessionState.user.pin,
+                        etiquetaFecha,
+                        marcas
                     })
                 });
                 const data = await res.json();
@@ -2052,10 +2285,79 @@
         }
 
         // =========================================================================
-        // 10. MODALES DE AVISOS Y DETALLE DE ASISTENCIA + NAVEGACIÓN
+        // 10. MODALES DE CRONOGRAMA 2027, AVISOS Y DETALLE DE ASISTENCIA + NAVEGACIÓN
         // =========================================================================
         function closeModal() {
             document.getElementById('modal-backdrop').classList.add('hidden');
+        }
+
+        let modalScheduleTrack = '3CV';
+
+        function setModalScheduleTrack(track) {
+            modalScheduleTrack = track;
+            openScheduleModal();
+        }
+
+        function openScheduleModal() {
+            if (selectedTrack === '3CV' || selectedTrack === '3CT') {
+                modalScheduleTrack = selectedTrack;
+            }
+
+            const box = document.getElementById('modal-box');
+            const showSwitch = selectedTrack === 'TODAS';
+
+            const switchHtml = showSwitch ? `
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="setModalScheduleTrack('3CV')"
+                        class="min-h-[38px] rounded-lg text-xs font-extrabold transition ${modalScheduleTrack === '3CV' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">
+                        🧬 3.º Ciencias de la Vida
+                    </button>
+                    <button onclick="setModalScheduleTrack('3CT')"
+                        class="min-h-[38px] rounded-lg text-xs font-extrabold transition ${modalScheduleTrack === '3CT' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">
+                        ⚙️ 3.º Ciencia y Tecnología
+                    </button>
+                </div>
+            ` : `
+                <div class="text-xs font-bold text-brand-700 bg-brand-50 px-3 py-1.5 rounded-xl">
+                    ${modalScheduleTrack === '3CV' ? '🧬 Orientación: 3.º Ciencias de la Vida (3CV)' : '⚙️ Orientación: 3.º Ciencia y Tecnología (3CT)'}
+                </div>
+            `;
+
+            const listHtml = scheduleRows.length === 0
+                ? `<p class="text-xs text-slate-500 py-4 text-center">Aún no se cargó la pestaña CRONOGRAMA desde la planilla.</p>`
+                : scheduleRows.map(r => {
+                    const sem = String(r.Semana || '').trim();
+                    const fechas = String(r.Fechas || '').trim();
+                    const unidad = String(r.Unidad || '').trim();
+                    const tema = modalScheduleTrack === '3CT' ? String(r.Tema_3CT || '').trim() : String(r.Tema_3CV || '').trim();
+                    const prac = modalScheduleTrack === '3CT' ? String(r.Practico_3CT || '').trim() : String(r.Practico_3CV || '').trim();
+                    const isReceso = sem.toLowerCase().includes('receso') || unidad.toLowerCase().includes('receso');
+                    const isEval = unidad.toLowerCase().includes('evaluación');
+
+                    return `
+                        <div class="p-3 rounded-2xl border ${isReceso ? 'bg-slate-100 border-slate-200' : isEval ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-slate-200'} space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-extrabold ${isReceso ? 'text-slate-600' : isEval ? 'text-amber-800' : 'text-brand-700'}">
+                                    ${sem}${fechas ? ` · ${fechas}` : ''}
+                                </span>
+                                <span class="text-[10px] font-bold text-slate-500">${unidad}</span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-900 leading-snug">${tema}</p>
+                            ${prac && prac !== '—' ? `<p class="text-[11px] text-emerald-800 font-semibold">🔬 ${prac}</p>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-brand-700">📅 Cronograma Tentativo 2027</span>
+                    <button onclick="closeModal()" class="min-h-[44px] w-11 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+                </div>
+                ${switchHtml}
+                <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5">${listHtml}</div>
+                <button onclick="closeModal()" class="w-full min-h-[48px] rounded-xl bg-slate-900 text-white text-xs font-bold">Cerrar</button>
+            `;
+            document.getElementById('modal-backdrop').classList.remove('hidden');
         }
 
         function openAnnouncementsModal() {
@@ -2154,6 +2456,7 @@
                     sessionState.isTeacher = Boolean(saved.isTeacher);
                     sessionState.user = saved.user;
                     sessionState.attendance = saved.attendance || [];
+                    sessionState.attendanceSummary = saved.attendanceSummary || null;
                     sessionState.tasks = saved.tasks || [];
                     sessionState.rosterList = saved.rosterList || [];
                 }
