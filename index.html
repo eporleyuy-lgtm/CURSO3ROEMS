@@ -490,8 +490,8 @@
                     </div>
                 </div>
 
-                <!-- Subir entrega directa a Google Drive -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                <!-- Subir entrega directa a Google Drive (se oculta si no hay actividades con Tipo = entrega) -->
+                <div id="student-upload-card" class="hidden bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Subir Tarea o Práctico a Drive</h3>
                     <select id="upload-activity-select"
                         class="w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-xs font-semibold text-slate-800">
@@ -1165,9 +1165,10 @@
             const preguntaFertil = String(row.Pregunta_Fertil || row.pregunta_fertil || '').trim();
 
             const tipoRaw = String(row.Tipo || row.tipo || 'material').trim().toLowerCase();
+            const isEntrega = tipoRaw === 'entrega';
             const tipo = tipoRaw.includes('lab') || tipoRaw.includes('sim')
                 ? 'laboratorio'
-                : (tipoRaw.includes('eval') || tipoRaw.includes('escrito') || tipoRaw.includes('tarea') || tipoRaw.includes('form'))
+                : (tipoRaw.includes('eval') || tipoRaw.includes('escrito') || tipoRaw.includes('tarea') || tipoRaw.includes('form') || isEntrega)
                     ? 'evaluacion'
                     : 'material';
 
@@ -1199,6 +1200,8 @@
                 preguntaFertil,
                 orientacion,
                 type: tipo,
+                rawType: tipoRaw,
+                isEntrega,
                 modality,
                 title,
                 meta,
@@ -1377,26 +1380,33 @@
         }
 
         cardsContainer.innerHTML = items.map(item => {
-            const typeStyle = {
-                material: {
-                    border: 'border-l-4 border-blue-500',
-                    badge: 'bg-blue-50 text-blue-700',
-                    icon: '📄',
-                    label: 'Material'
-                },
-                laboratorio: {
-                    border: 'border-l-4 border-emerald-500',
-                    badge: 'bg-emerald-50 text-emerald-700',
-                    icon: '🔬',
-                    label: 'Lab / Simulador'
-                },
-                evaluacion: {
-                    border: 'border-l-4 border-amber-500',
-                    badge: 'bg-amber-50 text-amber-800',
-                    icon: '📝',
-                    label: 'Evaluación'
+            const typeStyle = item.isEntrega
+                ? {
+                    border: 'border-l-4 border-rose-500',
+                    badge: 'bg-rose-50 text-rose-700',
+                    icon: '📤',
+                    label: 'Entrega'
                 }
-            }[item.type];
+                : {
+                    material: {
+                        border: 'border-l-4 border-blue-500',
+                        badge: 'bg-blue-50 text-blue-700',
+                        icon: '📄',
+                        label: 'Material'
+                    },
+                    laboratorio: {
+                        border: 'border-l-4 border-emerald-500',
+                        badge: 'bg-emerald-50 text-emerald-700',
+                        icon: '🔬',
+                        label: 'Lab / Simulador'
+                    },
+                    evaluacion: {
+                        border: 'border-l-4 border-amber-500',
+                        badge: 'bg-amber-50 text-amber-800',
+                        icon: '📝',
+                        label: 'Evaluación'
+                    }
+                }[item.type];
 
             const trackBadge = (selectedTrack === 'TODAS' && (item.orientacion === '3CV' || item.orientacion === '3CT'))
                 ? `<span class="text-[11px] font-extrabold ${item.orientacion === '3CV' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-purple-50 text-purple-800 border border-purple-200'} px-2 py-0.5 rounded-md">${item.orientacion}</span>`
@@ -2088,20 +2098,29 @@
     }
 
     // =========================================================================
-    // 8. SUBIDA DE ENTREGAS A GOOGLE DRIVE
+    // 8. SUBIDA DE ENTREGAS A GOOGLE DRIVE (FILTRADO POR TIPO = 'entrega')
     // =========================================================================
     function populateUploadActivities() {
         const sel = document.getElementById('upload-activity-select');
+        const uploadCard = document.getElementById('student-upload-card');
         if (!sel) return;
+
         const opts = [];
         courseMonths.forEach(m => {
             m.items.forEach(it => {
-                opts.push(`<option value="${it.id}|${it.title}">${m.month} · ${it.title}</option>`);
+                if (it.isEntrega) {
+                    opts.push(`<option value="${it.id}|${it.title}">${m.month} · ${it.title}</option>`);
+                }
             });
         });
-        sel.innerHTML = opts.length > 0
-            ? opts.join('')
-            : `<option value="general|Entrega de actividad">Entrega de actividad</option>`;
+
+        if (opts.length > 0) {
+            sel.innerHTML = opts.join('');
+            if (uploadCard) uploadCard.classList.remove('hidden');
+        } else {
+            sel.innerHTML = '';
+            if (uploadCard) uploadCard.classList.add('hidden');
+        }
     }
 
     function handleDashboardFileSelect(input) {
