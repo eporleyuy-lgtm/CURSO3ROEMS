@@ -2401,11 +2401,14 @@
                 const unidad = String(r.Unidad || '').trim();
                 const tema = modalScheduleTrack === '3CT' ? String(r.Tema_3CT || '').trim() : String(r.Tema_3CV || '').trim();
                 const prac = modalScheduleTrack === '3CT' ? String(r.Practico_3CT || '').trim() : String(r.Practico_3CV || '').trim();
+                const lectura = modalScheduleTrack === '3CT'
+                    ? String(r.Lectura_3CT || r.lectura_3ct || '').trim()
+                    : String(r.Lectura_3CV || r.lectura_3cv || '').trim();
                 const isReceso = sem.toLowerCase().includes('receso') || unidad.toLowerCase().includes('receso');
                 const isEval = unidad.toLowerCase().includes('evaluación');
 
                 return `
-                    <div class="p-3 rounded-2xl border ${isReceso ? 'bg-slate-100 border-slate-200' : isEval ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-slate-200'} space-y-1">
+                    <div class="p-3 rounded-2xl border ${isReceso ? 'bg-slate-100 border-slate-200' : isEval ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-slate-200'} space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-extrabold ${isReceso ? 'text-slate-600' : isEval ? 'text-amber-800' : 'text-brand-700'}">
                                 ${sem}${fechas ? ` · ${fechas}` : ''}
@@ -2414,13 +2417,14 @@
                         </div>
                         <p class="text-xs font-bold text-slate-900 leading-snug">${tema}</p>
                         ${prac && prac !== '—' ? `<p class="text-[11px] text-emerald-800 font-semibold">🔬 ${prac}</p>` : ''}
+                        ${lectura && lectura !== '—' ? `<p class="text-[11px] text-indigo-800 bg-indigo-50/80 border border-indigo-100 rounded-lg px-2 py-1 font-semibold leading-snug">📖 Leer antes de clase: ${lectura}</p>` : ''}
                     </div>
                 `;
             }).join('');
 
         box.innerHTML = `
             <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-brand-700">📅 Cronograma Tentativo 2027</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-brand-700">📅 Cronograma 2027 · Serway &amp; Vuille</span>
                 <button onclick="closeModal()" class="min-h-[44px] w-11 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
             </div>
             ${switchHtml}
